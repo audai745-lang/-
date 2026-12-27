@@ -19,6 +19,7 @@
       --accent: #a86f24;
       --border: #e6eae7;
       --whatsapp: #189d58;
+      --danger: #b91c1c;
       --shadow: 0 6px 20px rgba(27, 34, 30, 0.05);
       --radius: 14px;
     }
@@ -31,7 +32,7 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.55;
-      padding-bottom: 96px;
+      padding-bottom: 118px;
     }
 
     .container {
@@ -266,10 +267,16 @@
     }
 
     .note {
-      margin-top: 22px;
+      margin: 22px 0 28px;
+      padding: 12px 14px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
       text-align: center;
       font-size: 0.84rem;
       color: var(--muted);
+      overflow-wrap: anywhere;
+      word-break: break-word;
     }
 
     .cart-bar {
@@ -278,7 +285,7 @@
       inset-inline: 0;
       background: #ffffff;
       border-top: 1px solid var(--border);
-      padding: 12px 16px;
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
       box-shadow: 0 -6px 20px rgba(27, 34, 30, 0.08);
       z-index: 40;
     }
@@ -294,12 +301,12 @@
 
     .cart-summary strong {
       display: block;
-      font-size: 0.96rem;
+      font-size: 0.92rem;
       color: var(--ink);
     }
 
     .cart-summary span {
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
     }
 
@@ -308,11 +315,12 @@
       color: #ffffff;
       border: none;
       border-radius: 11px;
-      padding: 10px 18px;
+      padding: 10px 16px;
       font-family: inherit;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       cursor: pointer;
+      flex-shrink: 0;
     }
 
     .modal-backdrop {
@@ -402,6 +410,11 @@
       margin-bottom: 4px;
     }
 
+    .req {
+      color: var(--danger);
+      margin-right: 2px;
+    }
+
     .field input,
     .field select,
     .field textarea {
@@ -414,7 +427,28 @@
       background: #ffffff;
     }
 
+    .field input.invalid,
+    .field select.invalid,
+    .field textarea.invalid {
+      border-color: var(--danger);
+      background: #fef2f2;
+    }
+
     .field textarea { resize: vertical; min-height: 68px; }
+
+    .form-error {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .form-error.show { display: block; }
 
     .gps-row {
       display: flex;
@@ -491,7 +525,7 @@
         <div class="brand-badge">🌿</div>
         <div>
           <h1>طلبك عندك</h1>
-          <p>بهارات طازجة · أعشاب طبيعية · زيوت معصورة · توصيل السلط وضواحيها</p>
+          <p>بهارات طازجة · أعشاب طبيعية · زيوت معصورة · توصيل داخل السلط</p>
         </div>
       </div>
 
@@ -506,7 +540,7 @@
     <section id="catalogGrid" class="grid"></section>
 
     <p class="note">
-      الأسعار إرشادية بالدينار الأردني (د.أ)، ويتم تأكيد التوفر والتوصيل النهائي عبر واتساب.
+      الأسعار إرشادية بالدينار الأردني ( د.أ )، ويتم تأكيد التوفر والتوصيل النهائي عبر واتساب.
     </p>
   </main>
 
@@ -535,15 +569,15 @@
       <div id="cartItems"></div>
 
       <div class="field">
-        <label for="customerName">الاسم</label>
-        <input id="customerName" type="text" placeholder="مثال: أحمد" />
+        <label for="customerName">الاسم <span class="req">*</span></label>
+        <input id="customerName" type="text" required placeholder="مثال: أحمد" />
       </div>
 
       <div class="field">
-        <label for="deliveryZone">منطقة التوصيل وتكلفتها</label>
-        <select id="deliveryZone">
+        <label for="deliveryZone">منطقة التوصيل وتكلفتها <span class="req">*</span></label>
+        <select id="deliveryZone" required>
           <option value="1.50" data-label="السلط — داخل المدينة">السلط — داخل المدينة (1.50 د.أ)</option>
-          <option value="2.50" data-label="السلط — الأطراف">السلط — ضواحيها(2.50 د.أ)</option>
+          <option value="2.50" data-label="السلط — الأطراف">السلط — الأطراف (2.50 د.أ)</option>
         </select>
       </div>
 
@@ -556,18 +590,19 @@
       </div>
 
       <div class="field">
-        <label for="deliveryAddress">العنوان التفصيلي</label>
-        <input id="deliveryAddress" type="text" placeholder="الحي، الشارع، رقم البناية أو أقرب معلم" />
+        <label for="deliveryAddress">العنوان التفصيلي <span class="req">*</span></label>
+        <input id="deliveryAddress" type="text" required placeholder="الحي، الشارع، رقم البناية أو أقرب معلم" />
       </div>
 
       <div class="field">
-        <label for="recipientPhone">رقم المستلم الفعّال</label>
-        <input id="recipientPhone" type="tel" inputmode="tel" dir="ltr" placeholder="مثال: 07XXXXXXXX" />
+        <label for="recipientPhone">رقم المستلم الفعّال <span class="req">*</span></label>
+        <input id="recipientPhone" type="tel" inputmode="tel" dir="ltr" required placeholder="مثال: 07XXXXXXXX" />
       </div>
 
       <div class="field">
-        <label for="deliveryTime">موعد التسليم المفضل</label>
-        <select id="deliveryTime">
+        <label for="deliveryTime">موعد التسليم المفضل <span class="req">*</span></label>
+        <select id="deliveryTime" required>
+          <option value="">اختر موعد التسليم</option>
           <option value="اليوم مساءً (4:00 - 8:00)">اليوم مساءً (4:00 - 8:00)</option>
           <option value="غداً صباحاً (9:00 - 1:00)">غداً صباحاً (9:00 - 1:00)</option>
           <option value="غداً مساءً (4:00 - 8:00)">غداً مساءً (4:00 - 8:00)</option>
@@ -576,7 +611,7 @@
       </div>
 
       <div class="field">
-        <label>طريقة الدفع</label>
+        <label>طريقة الدفع <span class="req">*</span></label>
         <div class="payment-options">
           <button type="button" class="pay-btn active" data-payment="الدفع نقداً عند الاستلام">الدفع نقداً</button>
           <button type="button" class="pay-btn" data-payment="CliQ">CliQ</button>
@@ -587,6 +622,8 @@
         <label for="orderNotes">ملاحظات إضافية (اختياري)</label>
         <textarea id="orderNotes" placeholder="مثال: الكمون مطحون ناعم، أو أي ملاحظة للتوصيل..."></textarea>
       </div>
+
+      <div id="formError" class="form-error" role="alert"></div>
 
       <button id="sendWaBtn" class="send-wa-btn" type="button">إرسال الطلب عبر واتساب</button>
     </div>
@@ -634,6 +671,7 @@
       const modalGrandTotalEl = document.getElementById("modalGrandTotal");
       const cartModal = document.getElementById("cartModal");
       const cartItemsEl = document.getElementById("cartItems");
+      const nameInput = document.getElementById("customerName");
       const deliveryZoneEl = document.getElementById("deliveryZone");
       const gpsInput = document.getElementById("gpsAddress");
       const detectGpsBtn = document.getElementById("detectGpsBtn");
@@ -641,7 +679,29 @@
       const phoneInput = document.getElementById("recipientPhone");
       const deliveryTimeEl = document.getElementById("deliveryTime");
       const orderNotesEl = document.getElementById("orderNotes");
+      const formErrorEl = document.getElementById("formError");
       const payBtns = Array.from(document.querySelectorAll(".pay-btn"));
+
+      function showFormError(msg, el) {
+        if (!formErrorEl) return;
+        formErrorEl.textContent = msg;
+        formErrorEl.classList.add("show");
+        if (el) {
+          el.classList.add("invalid");
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.focus?.();
+        }
+      }
+
+      function clearFormErrors() {
+        if (formErrorEl) {
+          formErrorEl.textContent = "";
+          formErrorEl.classList.remove("show");
+        }
+        [nameInput, deliveryZoneEl, gpsInput, deliveryAddressEl, phoneInput, deliveryTimeEl].forEach((el) => {
+          el?.classList.remove("invalid");
+        });
+      }
 
       function getDeliveryFee() {
         return Number(deliveryZoneEl && deliveryZoneEl.value ? deliveryZoneEl.value : 0);
@@ -808,8 +868,9 @@
       }
 
       detectGpsBtn?.addEventListener("click", () => {
+        clearFormErrors();
         if (!navigator.geolocation) {
-          alert("المتصفح لا يدعم تحديد الموقع، يمكنك لصق رابط الخريطة يدوياً.");
+          showFormError("المتصفح لا يدعم تحديد الموقع، يمكنك لصق رابط الخريطة يدوياً.", gpsInput);
           return;
         }
         detectGpsBtn.disabled = true;
@@ -823,7 +884,7 @@
             detectGpsBtn.textContent = "موقعي GPS";
           },
           () => {
-            alert("تعذر تحديد الموقع تلقائياً (قد يكون متوقفاً على الكمبيوتر أو مرفوضاً). الصق رابط الخريطة يدوياً.");
+            showFormError("تعذر تحديد الموقع تلقائياً (قد يكون متوقفاً على الكمبيوتر أو مرفوضاً). الصق رابط الخريطة يدوياً.", gpsInput);
             detectGpsBtn.disabled = false;
             detectGpsBtn.textContent = "موقعي GPS";
           },
@@ -836,7 +897,13 @@
           payBtns.forEach((x) => x.classList.remove("active"));
           b.classList.add("active");
           state.paymentMethod = b.dataset.payment || "الدفع نقداً عند الاستلام";
+          clearFormErrors();
         });
+      });
+
+      [nameInput, deliveryZoneEl, gpsInput, deliveryAddressEl, phoneInput, deliveryTimeEl].forEach((el) => {
+        el?.addEventListener("input", () => el.classList.remove("invalid"));
+        el?.addEventListener("change", () => el.classList.remove("invalid"));
       });
 
       if (searchInput) {
@@ -849,6 +916,7 @@
         deliveryZoneEl.addEventListener("change", () => renderCartModal());
       }
       document.getElementById("openCartBtn").addEventListener("click", () => {
+        clearFormErrors();
         renderCartModal();
         cartModal.classList.add("open");
       });
@@ -858,11 +926,14 @@
       });
 
       document.getElementById("sendWaBtn").addEventListener("click", () => {
+        clearFormErrors();
+
         if (!state.cart.length) {
-          alert("أضف صنفاً واحداً على الأقل قبل الإرسال.");
+          showFormError("أضف صنفاً واحداً على الأقل قبل الإرسال.");
           return;
         }
-        const customer = (document.getElementById("customerName").value || "").trim();
+
+        const customer = (nameInput.value || "").trim();
         const zoneOpt = deliveryZoneEl.options[deliveryZoneEl.selectedIndex];
         const zoneLabel = (zoneOpt && zoneOpt.dataset.label) || "";
         const gps = (gpsInput.value || "").trim();
@@ -873,12 +944,28 @@
         const notes = (orderNotesEl.value || "").trim();
         const { count, subtotal, delivery, total } = getTotals();
 
-        if (gps && !isValidGpsUrl(gps)) {
-          alert("يرجى إدخال رابط خرائط صحيح (Google Maps / Waze / Apple Maps) أو تركه فارغاً.");
+        if (!customer) {
+          showFormError("يرجى إدخال الاسم.", nameInput);
           return;
         }
-        if (rawPhone && !cleanPhone) {
-          alert("يرجى إدخال رقم مستلم أردني فعّال (مثال: 0791234567).");
+        if (!zoneLabel) {
+          showFormError("يرجى اختيار منطقة التوصيل.", deliveryZoneEl);
+          return;
+        }
+        if (gps && !isValidGpsUrl(gps)) {
+          showFormError("يرجى إدخال رابط خرائط صحيح (Google Maps / Waze / Apple Maps) أو تركه فارغاً.", gpsInput);
+          return;
+        }
+        if (!address) {
+          showFormError("يرجى إدخال العنوان التفصيلي.", deliveryAddressEl);
+          return;
+        }
+        if (!cleanPhone) {
+          showFormError("يرجى إدخال رقم مستلم أردني فعّال (مثال: 0791234567).", phoneInput);
+          return;
+        }
+        if (!deliveryTime) {
+          showFormError("يرجى اختيار موعد التسليم المفضل.", deliveryTimeEl);
           return;
         }
 
@@ -889,12 +976,12 @@
           "عدد الأصناف: " + count,
           "مجموع الأصناف: " + subtotal.toFixed(2) + " د.أ",
           "تكلفة التسليم (" + zoneLabel + "): " + delivery.toFixed(2) + " د.أ",
-          "السعر الكلي: " + total.toFixed(2) + " د.أ"
+          "السعر الكلي: " + total.toFixed(2) + " د.أ",
+          "الاسم: " + customer
         ];
-        if (customer) lines.push("الاسم: " + customer);
         if (gps) lines.push("موقع GPS: " + gps);
-        if (address) lines.push("العنوان: " + address);
-        if (cleanPhone) lines.push("رقم المستلم: " + cleanPhone);
+        lines.push("العنوان: " + address);
+        lines.push("رقم المستلم: " + cleanPhone);
         lines.push("موعد التسليم: " + deliveryTime);
         lines.push("طريقة الدفع: " + state.paymentMethod);
         if (notes) lines.push("ملاحظات: " + notes);
