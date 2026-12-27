@@ -97,6 +97,7 @@
       border-radius: 999px;
       font-weight: 700;
       font-size: 0.95rem;
+      direction: ltr;
     }
 
     .steps {
@@ -387,7 +388,7 @@
       background: var(--surface);
       border-radius: 20px;
       padding: 18px;
-      max-height: 86vh;
+      max-height: 88vh;
       overflow-y: auto;
     }
 
@@ -451,12 +452,15 @@
       margin-bottom: 4px;
     }
 
-    .field input {
+    .field input,
+    .field select {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
       border-radius: 10px;
       font-family: inherit;
+      font-size: 0.94rem;
+      background: #fff;
     }
 
     .send-wa-btn {
@@ -492,13 +496,13 @@
           </div>
         </div>
         <a class="phone-pill" href="https://wa.me/962786645862" target="_blank" rel="noopener">
-          واتساب: 00962786645862
+          0786645862
         </a>
       </div>
 
       <div class="steps">
         <div class="step"><strong>١. ابحث واختر</strong>حدد الصنف والعبوة المناسبة</div>
-        <div class="step"><strong>٢. أضف لطلبي</strong>راجع الكميات والمجموع التقريبي</div>
+        <div class="step"><strong>٢. أضف لطلبي</strong>راجع الكميات وتكلفة التوصيل</div>
         <div class="step"><strong>٣. أرسل الطلب</strong>تأكيد مباشر عبر واتساب</div>
       </div>
     </div>
@@ -543,11 +547,39 @@
         <h2>طلبي — عطارتي</h2>
         <button id="closeCartBtn" class="close-btn" type="button" aria-label="إغلاق">✕</button>
       </div>
+
       <div id="cartItems"></div>
+
       <div class="field">
-        <label for="customerName">الاسم / المنطقة للتوصيل (اختياري)</label>
-        <input id="customerName" type="text" placeholder="مثال: أحمد — السلط، وسط المدينة" />
+        <label for="customerName">الاسم</label>
+        <input id="customerName" type="text" placeholder="مثال: أحمد" />
       </div>
+
+      <div class="field">
+        <label for="deliveryZone">منطقة التوصيل وتكلفتها</label>
+        <select id="deliveryZone">
+          <option value="0" data-label="استلام من المحل (السلط)">استلام من المحل (السلط) — مجاناً</option>
+          <option value="1.50" data-label="السلط — داخل المدينة">السلط — داخل المدينة (1.50 د.أ)</option>
+          <option value="2.50" data-label="السلط — الأطراف">السلط — الأطراف (2.50 د.أ)</option>
+          <option value="3.50" data-label="عمّان / مناطق أخرى">عمّان / مناطق أخرى (3.50 د.أ)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="deliveryAddress">العنوان التفصيلي</label>
+        <input id="deliveryAddress" type="text" placeholder="الحي، الشارع، رقم البناية أو أقرب معلم" />
+      </div>
+
+      <div class="field">
+        <label for="deliveryTime">موعد التسليم المفضل</label>
+        <select id="deliveryTime">
+          <option value="اليوم مساءً (4:00 - 8:00)">اليوم مساءً (4:00 - 8:00)</option>
+          <option value="غداً صباحاً (9:00 - 1:00)">غداً صباحاً (9:00 - 1:00)</option>
+          <option value="غداً مساءً (4:00 - 8:00)">غداً مساءً (4:00 - 8:00)</option>
+          <option value="حسب الاتفاق على واتساب">حسب الاتفاق على واتساب</option>
+        </select>
+      </div>
+
       <button id="sendWaBtn" class="send-wa-btn" type="button">إرسال الطلب عبر واتساب</button>
     </div>
   </div>
@@ -560,7 +592,7 @@
         id: "cumin",
         name: "كمون حب / مطحون",
         category: "بهارات",
-        icon: "🫙",
+        icon: "🌶️",
         desc: "نكهة عطرية قوية ومناسب للطبخ والخلطات.",
         packs: [
           { label: "100 غ", price: 0.85 },
@@ -607,7 +639,7 @@
         id: "olive-oil",
         name: "زيت زيتون بكر",
         category: "زيوت طبيعية",
-        icon: "🫒",
+        icon: "🏺",
         desc: "عصرة أولى مناسبة للمائدة والزعتر.",
         packs: [
           { label: "500 مل", price: 4.50 },
@@ -641,7 +673,7 @@
         id: "chickpeas",
         name: "حمص حب بلدي",
         category: "بقوليات وحبوب",
-        icon: "🫘",
+        icon: "🌾",
         desc: "مناسب للحمص والفتة والطبخ.",
         packs: [
           { label: "500 غ", price: 1.15 },
@@ -667,6 +699,9 @@
     const barTotalEl = document.getElementById("barTotal");
     const cartModal = document.getElementById("cartModal");
     const cartItemsEl = document.getElementById("cartItems");
+    const deliveryZoneEl = document.getElementById("deliveryZone");
+    const deliveryAddressEl = document.getElementById("deliveryAddress");
+    const deliveryTimeEl = document.getElementById("deliveryTime");
 
     function getCategories() {
       return ["الكل", ...new Set(CATALOG.map((i) => i.category))];
@@ -777,10 +812,16 @@
       renderCartModal();
     }
 
+    function getDeliveryFee() {
+      return Number(deliveryZoneEl?.value || 0);
+    }
+
     function getTotals() {
       const count = state.cart.reduce((sum, c) => sum + c.qty, 0);
-      const total = state.cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-      return { count, total };
+      const subtotal = state.cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+      const delivery = state.cart.length ? getDeliveryFee() : 0;
+      const total = subtotal + delivery;
+      return { count, subtotal, delivery, total };
     }
 
     function renderCartBar() {
@@ -794,7 +835,7 @@
         return;
       }
 
-      const { total } = getTotals();
+      const { subtotal, delivery, total } = getTotals();
       cartItemsEl.innerHTML =
         state.cart
           .map(
@@ -813,8 +854,16 @@
         `
           )
           .join("") +
-        `<div style="margin-top:12px;font-weight:800;display:flex;justify-content:space-between;">
-          <span>المجموع التقريبي</span>
+        `<div style="margin-top:12px;font-size:0.92rem;display:flex;justify-content:space-between;">
+          <span>مجموع الأصناف</span>
+          <span>${subtotal.toFixed(2)} د.أ</span>
+        </div>
+        <div style="margin-top:6px;font-size:0.92rem;display:flex;justify-content:space-between;color:#5c665d;">
+          <span>تكلفة التسليم</span>
+          <span>${delivery.toFixed(2)} د.أ</span>
+        </div>
+        <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-weight:800;display:flex;justify-content:space-between;">
+          <span>المجموع التقريبي مع التوصيل</span>
           <span>${total.toFixed(2)} د.أ</span>
         </div>`;
 
@@ -826,6 +875,11 @@
     searchInput.addEventListener("input", (e) => {
       state.search = e.target.value;
       renderCatalog();
+    });
+
+    deliveryZoneEl.addEventListener("change", () => {
+      renderCartModal();
+      renderCartBar();
     });
 
     document.getElementById("openCartBtn").addEventListener("click", () => {
@@ -847,13 +901,23 @@
         return;
       }
       const customer = document.getElementById("customerName").value.trim();
-      const { total } = getTotals();
+      const zoneOpt = deliveryZoneEl.options[deliveryZoneEl.selectedIndex];
+      const zoneLabel = zoneOpt?.dataset.label || "";
+      const address = deliveryAddressEl.value.trim();
+      const deliveryTime = deliveryTimeEl.value;
+      const { subtotal, delivery, total } = getTotals();
+
       const lines = [
-        "مرحباً عطارتي، هذا طلبي:",
-        ...state.cart.map((c) => `• ${c.name} (${c.packLabel}) × ${c.qty} = ${(c.price * c.qty).toFixed(2)} د.أ`),
-        `المجموع التقريبي: ${total.toFixed(2)} د.أ`
+        "\u200Fمرحباً عطارتي، هذا طلبي:",
+        ...state.cart.map((c) => `\u200F- ${c.name} (${c.packLabel}) × ${c.qty} = ${(c.price * c.qty).toFixed(2)} د.أ`),
+        "------------------",
+        `\u200Fمجموع الأصناف: ${subtotal.toFixed(2)} د.أ`,
+        `\u200Fتكلفة التسليم (${zoneLabel}): ${delivery.toFixed(2)} د.أ`,
+        `\u200Fالمجموع التقريبي: ${total.toFixed(2)} د.أ`,
+        `\u200Fموعد التسليم: ${deliveryTime}`
       ];
-      if (customer) lines.push(`العميل/الموقع: ${customer}`);
+      if (customer) lines.push(`\u200Fالاسم: ${customer}`);
+      if (address) lines.push(`\u200Fالعنوان: ${address}`);
 
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
       window.open(url, "_blank", "noopener");
