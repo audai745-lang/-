@@ -115,4 +115,347 @@
       width: 60px; height: 60px; border-radius: 14px; background: #f2ede3;
       display: grid; place-items: center; font-size: 28px; flex-shrink: 0;
     }
-    .cat-tag { font-size: 0.76rem; font-weight: 700
+    .cat-tag { font-size: 0.76rem; font-weight: 700; color: var(--accent); }
+    .card h3 { margin: 2px 0; font-size: 1.02rem; font-weight: 800; }
+    .card-desc { margin: 0; font-size: 0.82rem; color: var(--muted); }
+    .packs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .pack-btn {
+      flex: 1 1 auto; border: 1px solid var(--border); background: #faf8f4;
+      color: var(--ink); border-radius: 10px; padding: 6px 8px;
+      font-family: inherit; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+    }
+    .pack-btn.active { background: #eaf4ee; border-color: var(--brand); color: var(--brand-dark); }
+    .card-footer {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-top: 1px dashed var(--border); padding-top: 10px;
+    }
+    .price { font-size: 1.05rem; font-weight: 800; color: var(--brand-dark); }
+    .add-btn {
+      background: var(--brand); color: #fff; border: none; border-radius: 11px;
+      padding: 8px 14px; font-family: inherit; font-weight: 700; cursor: pointer;
+    }
+    .note { margin-top: 22px; text-align: center; font-size: 0.85rem; color: var(--muted); }
+    .cart-bar {
+      position: fixed; bottom: 0; inset-inline: 0; background: #17211b; color: #fff;
+      padding: 12px 16px; box-shadow: 0 -8px 24px rgba(0,0,0,0.16); z-index: 40;
+    }
+    .cart-bar-inner {
+      max-width: 1080px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .cart-summary strong { display: block; font-size: 0.98rem; }
+    .cart-summary span { font-size: 0.82rem; color: #cfe0d6; }
+    .open-cart-btn {
+      background: var(--whatsapp); color: #fff; border: none; border-radius: 12px;
+      padding: 10px 18px; font-family: inherit; font-weight: 800; cursor: pointer;
+    }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15,20,17,0.62);
+      display: none; align-items: flex-end; justify-content: center; z-index: 60; padding: 12px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%; max-width: 560px; background: var(--surface); border-radius: 20px;
+      padding: 18px; max-height: 88vh; overflow-y: auto;
+    }
+    .modal-head {
+      display: flex; align-items: center; justify-content: space-between;
+      border-bottom: 1px solid var(--border); padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .modal-head h2 { margin: 0; font-size: 1.15rem; }
+    .close-btn {
+      border: none; background: var(--bg); width: 34px; height: 34px;
+      border-radius: 50%; font-size: 1.1rem; cursor: pointer;
+    }
+    .cart-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 0; border-bottom: 1px solid var(--border);
+    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-btn {
+      width: 28px; height: 28px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--bg); font-weight: 800; cursor: pointer;
+    }
+    .field { margin-top: 12px; }
+    .field label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-family: inherit; font-size: 0.94rem; background: #fff;
+    }
+    .field textarea { resize: vertical; min-height: 70px; }
+    .payment-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .pay-btn {
+      border: 1.5px solid var(--border); background: #faf8f4; color: var(--ink);
+      border-radius: 10px; padding: 10px 12px; font-family: inherit;
+      font-size: 0.9rem; font-weight: 700; cursor: pointer;
+    }
+    .pay-btn.active { background: #eaf4ee; border-color: var(--brand); color: var(--brand-dark); }
+    .send-wa-btn {
+      width: 100%; margin-top: 14px; background: var(--whatsapp); color: #fff;
+      border: none; border-radius: 12px; padding: 12px; font-family: inherit;
+      font-size: 1rem; font-weight: 800; cursor: pointer;
+    }
+    @media (max-width: 680px) { .steps { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge">🌿</div>
+          <div>
+            <h1>عطارتي</h1>
+            <p>بهارات طازجة · أعشاب طبيعية · زيوت معصورة · أسعار بالدينار الأردني</p>
+          </div>
+        </div>
+        <a class="phone-pill" href="https://wa.me/962786645862" target="_blank" rel="noopener">0786645862</a>
+      </div>
+      <div class="steps">
+        <div class="step"><strong>١. ابحث واختر</strong>حدد الصنف والعبوة المناسبة</div>
+        <div class="step"><strong>٢. أضف لطلبي</strong>راجع الكميات وتكلفة التوصيل</div>
+        <div class="step"><strong>٣. أرسل الطلب</strong>تأكيد مباشر عبر واتساب</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <input id="searchInput" class="search-input" type="search" placeholder="ابحث عن صنف (مثال: كمون، زعتر، زيت زيتون، يانسون)..." />
+      <div id="categories" class="categories"></div>
+    </section>
+
+    <section class="wholesale-box">
+      <div>
+        <strong>🏪 أنا تاجر وبدي أسعار الجملة</strong>
+        <p>لأصحاب المحلات والسوبرماركت والمطاعم: تواصل مباشرة مع عطارتي على واتساب.</p>
+      </div>
+      <a class="btn-wa-outline" href="https://wa.me/962786645862?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B9%D8%B7%D8%A7%D8%B1%D8%AA%D9%8A%D8%8C%20%D8%A3%D8%B1%D8%BA%D8%A8%20%D8%A8%D8%A7%D9%84%D8%A7%D8%B7%D9%84%D8%A7%D8%B9%20%D8%B9%D9%84%D9%89%20%D8%A3%D8%B3%D8%B9%D8%A7%D8%B1%20%D8%A7%D9%84%D8%AC%D9%85%D9%84%D8%A9." target="_blank" rel="noopener">
+        طلب أسعار الجملة
+      </a>
+    </section>
+
+    <section id="catalogGrid" class="grid"></section>
+
+    <p class="note">
+      الأسعار إرشادية بالدينار الأردني (د.أ)، ويتم تأكيد التوفر والتوصيل النهائي عبر واتساب على الرقم 0786645862.
+    </p>
+  </main>
+
+  <div class="cart-bar">
+    <div class="cart-bar-inner">
+      <div class="cart-summary">
+        <strong id="barTotal">طلبي: 0 أصناف · 0.00 د.أ</strong>
+        <span>اضغط لعرض الطلب وإرساله على واتساب</span>
+      </div>
+      <button id="openCartBtn" class="open-cart-btn" type="button">عرض طلبي</button>
+    </div>
+  </div>
+
+  <div id="cartModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>طلبي — عطارتي</h2>
+        <button id="closeCartBtn" class="close-btn" type="button" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="cartItems"></div>
+
+      <div class="field">
+        <label for="customerName">الاسم</label>
+        <input id="customerName" type="text" placeholder="مثال: أحمد" />
+      </div>
+      <div class="field">
+        <label for="deliveryZone">منطقة التوصيل وتكلفتها</label>
+        <select id="deliveryZone">
+          <option value="1.50" data-label="السلط — داخل المدينة">السلط — داخل المدينة (1.50 د.أ)</option>
+          <option value="2.50" data-label="السلط — الأطراف">السلط — الأطراف (2.50 د.أ)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="deliveryAddress">العنوان التفصيلي</label>
+        <input id="deliveryAddress" type="text" placeholder="الحي، الشارع، رقم البناية أو أقرب معلم" />
+      </div>
+      <div class="field">
+        <label for="deliveryTime">موعد التسليم المفضل</label>
+        <select id="deliveryTime">
+          <option value="اليوم مساءً (4:00 - 8:00)">اليوم مساءً (4:00 - 8:00)</option>
+          <option value="غداً صباحاً (9:00 - 1:00)">غداً صباحاً (9:00 - 1:00)</option>
+          <option value="غداً مساءً (4:00 - 8:00)">غداً مساءً (4:00 - 8:00)</option>
+          <option value="حسب الاتفاق على واتساب">حسب الاتفاق على واتساب</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>طريقة الدفع</label>
+        <div class="payment-options">
+          <button type="button" class="pay-btn active" data-payment="الدفع نقداً عند الاستلام">الدفع نقداً</button>
+          <button type="button" class="pay-btn" data-payment="CliQ">CliQ</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="orderNotes">ملاحظات إضافية (اختياري)</label>
+        <textarea id="orderNotes" placeholder="مثال: الكمون مطحون ناعم، أو أي ملاحظة للتوصيل..."></textarea>
+      </div>
+      <button id="sendWaBtn" class="send-wa-btn" type="button">إرسال الطلب عبر واتساب</button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const WHATSAPP_NUMBER = "962786645862";
+      const CATALOG = [
+        { id: "cumin", name: "كمون حب / مطحون", category: "بهارات", icon: "🌾", desc: "نكهة عطرية قوية ومناسب للطبخ والخلطات.", packs: [{ label: "100 غ", price: 0.85 }, { label: "250 غ", price: 1.95 }, { label: "500 غ", price: 3.60 }] },
+        { id: "zaatar", name: "زعتر بلدي بالسمسم", category: "خلطات وأعشاب", icon: "🌿", desc: "خلطة يومية للفطور مع زيت الزيتون.", packs: [{ label: "250 غ", price: 1.50 }, { label: "500 غ", price: 2.85 }, { label: "1 كغ", price: 5.40 }] },
+        { id: "turmeric", name: "كركم أصلي مطحون", category: "بهارات", icon: "✨", desc: "لون طبيعي وجودة عالية للأرز والمرق.", packs: [{ label: "100 غ", price: 0.75 }, { label: "250 غ", price: 1.70 }, { label: "500 غ", price: 3.20 }] },
+        { id: "anise", name: "يانسون حب نقي", category: "خلطات وأعشاب", icon: "🍵", desc: "مناسب للمشروبات الساخنة والراحة اليومية.", packs: [{ label: "100 غ", price: 0.90 }, { label: "250 غ", price: 2.10 }] },
+        { id: "olive-oil", name: "زيت زيتون بكر", category: "زيوت طبيعية", icon: "🫒", desc: "عصرة أولى مناسبة للمائدة والزعتر.", packs: [{ label: "500 مل", price: 4.50 }, { label: "1 لتر", price: 8.50 }, { label: "2 لتر", price: 16.00 }] },
+        { id: "castor-oil", name: "زيت خروع نقي", category: "زيوت طبيعية", icon: "💧", desc: "عبوة محكمة للعناية الخارجية.", packs: [{ label: "100 مل", price: 1.80 }, { label: "250 مل", price: 3.90 }] },
+        { id: "lentils", name: "عدس أحمر مجروش", category: "بقوليات وحبوب", icon: "🥣", desc: "سريع الطهي ومناسب للشوربات.", packs: [{ label: "500 غ", price: 0.95 }, { label: "1 كغ", price: 1.80 }] },
+        { id: "chickpeas", name: "حمص حب بلدي", category: "بقوليات وحبوب", icon: "🫘", desc: "مناسب للحمص والفتة والطبخ.", packs: [{ label: "500 غ", price: 1.15 }, { label: "1 كغ", price: 2.20 }] }
+      ];
+
+      const state = { category: "الكل", search: "", selectedPack: {}, cart: [], paymentMethod: "الدفع نقداً عند الاستلام" };
+      CATALOG.forEach((i) => { state.selectedPack[i.id] = 0; });
+
+      const categoriesEl = document.getElementById("categories");
+      const gridEl = document.getElementById("catalogGrid");
+      const searchInput = document.getElementById("searchInput");
+      const barTotalEl = document.getElementById("barTotal");
+      const cartModal = document.getElementById("cartModal");
+      const cartItemsEl = document.getElementById("cartItems");
+      const deliveryZoneEl = document.getElementById("deliveryZone");
+      const deliveryAddressEl = document.getElementById("deliveryAddress");
+      const deliveryTimeEl = document.getElementById("deliveryTime");
+      const orderNotesEl = document.getElementById("orderNotes");
+      const payBtns = Array.from(document.querySelectorAll(".pay-btn"));
+
+      function getDeliveryFee() { return Number(deliveryZoneEl && deliveryZoneEl.value ? deliveryZoneEl.value : 0); }
+      function getTotals() {
+        const count = state.cart.reduce((s, c) => s + c.qty, 0);
+        const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+        const delivery = state.cart.length ? getDeliveryFee() : 0;
+        return { count, subtotal, delivery, total: subtotal + delivery };
+      }
+
+      function renderCartBar() {
+        const { count, total } = getTotals();
+        if (barTotalEl) barTotalEl.textContent = "طلبي: " + count + " أصناف · " + total.toFixed(2) + " د.أ";
+      }
+
+      function renderCategories() {
+        if (!categoriesEl) return;
+        const cats = ["الكل"].concat(Array.from(new Set(CATALOG.map((i) => i.category))));
+        categoriesEl.innerHTML = cats.map((c) => '<button type="button" class="cat-btn ' + (state.category === c ? "active" : "") + '" data-cat="' + c + '">' + c + "</button>").join("");
+        categoriesEl.querySelectorAll(".cat-btn").forEach((b) => {
+          b.addEventListener("click", () => { state.category = b.dataset.cat; renderCategories(); renderCatalog(); });
+        });
+      }
+
+      function renderCatalog() {
+        if (!gridEl) return;
+        const q = (state.search || "").trim().toLowerCase();
+        const items = CATALOG.filter((i) => (state.category === "الكل" || i.category === state.category) && (!q || (i.name + i.desc + i.category).toLowerCase().includes(q)));
+        if (!items.length) {
+          gridEl.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#5c665d;">لا توجد أصناف مطابقة للبحث.</p>';
+          return;
+        }
+        gridEl.innerHTML = items.map((item) => {
+          const idx = state.selectedPack[item.id] || 0;
+          const pack = item.packs[idx] || item.packs[0];
+          const packsHtml = item.packs.map((p, i) => '<button type="button" class="pack-btn ' + (i === idx ? "active" : "") + '" data-id="' + item.id + '" data-idx="' + i + '">' + p.label + "</button>").join("");
+          return '<article class="card"><div><div class="card-top"><div class="thumb">' + item.icon + '</div><div><div class="cat-tag">' + item.category + "</div><h3>" + item.name + '</h3><p class="card-desc">' + item.desc + '</p></div></div><div class="packs">' + packsHtml + '</div></div><div class="card-footer"><div class="price">' + pack.price.toFixed(2) + ' د.أ</div><button type="button" class="add-btn" data-add="' + item.id + '">+ أضف</button></div></article>';
+        }).join("");
+
+        gridEl.querySelectorAll(".pack-btn").forEach((b) => {
+          b.addEventListener("click", () => { state.selectedPack[b.dataset.id] = Number(b.dataset.idx); renderCatalog(); });
+        });
+        gridEl.querySelectorAll(".add-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const item = CATALOG.find((x) => x.id === b.dataset.add);
+            if (!item) return;
+            const pack = item.packs[state.selectedPack[item.id] || 0] || item.packs[0];
+            const key = item.id + "__" + pack.label;
+            const found = state.cart.find((c) => c.key === key);
+            if (found) found.qty += 1;
+            else state.cart.push({ key, name: item.name, packLabel: pack.label, price: pack.price, qty: 1 });
+            renderCartBar();
+          });
+        });
+      }
+
+      function renderCartModal() {
+        if (!cartItemsEl) return;
+        if (!state.cart.length) {
+          cartItemsEl.innerHTML = '<p style="color:#5c665d;text-align:center;">السلة فارغة حالياً. أضف أصنافاً من الكتالوج.</p>';
+          return;
+        }
+        const { subtotal, delivery, total } = getTotals();
+        const rows = state.cart.map((c) => '<div class="cart-item"><div><strong>' + c.name + '</strong><div style="font-size:0.84rem;color:#5c665d;">' + c.packLabel + " · " + (c.price * c.qty).toFixed(2) + ' د.أ</div></div><div class="qty-controls"><button type="button" class="qty-btn" data-key="' + c.key + '" data-d="-1">-</button><span>' + c.qty + '</span><button type="button" class="qty-btn" data-key="' + c.key + '" data-d="1">+</button></div></div>').join("");
+        cartItemsEl.innerHTML = rows +
+          '<div style="margin-top:12px;font-size:0.92rem;display:flex;justify-content:space-between;"><span>مجموع الأصناف</span><span>' + subtotal.toFixed(2) + ' د.أ</span></div>' +
+          '<div style="margin-top:6px;font-size:0.92rem;display:flex;justify-content:space-between;color:#5c665d;"><span>تكلفة التسليم</span><span>' + delivery.toFixed(2) + ' د.أ</span></div>' +
+          '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-weight:800;display:flex;justify-content:space-between;"><span>المجموع التقريبي مع التوصيل</span><span>' + total.toFixed(2) + " د.أ</span></div>";
+
+        cartItemsEl.querySelectorAll(".qty-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const idx = state.cart.findIndex((x) => x.key === b.dataset.key);
+            if (idx === -1) return;
+            state.cart[idx].qty += Number(b.dataset.d);
+            if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+            renderCartBar();
+            renderCartModal();
+          });
+        });
+      }
+
+      payBtns.forEach((b) => {
+        b.addEventListener("click", () => {
+          payBtns.forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          state.paymentMethod = b.dataset.payment || "الدفع نقداً عند الاستلام";
+        });
+      });
+
+      if (searchInput) searchInput.addEventListener("input", (e) => { state.search = e.target.value; renderCatalog(); });
+      if (deliveryZoneEl) deliveryZoneEl.addEventListener("change", () => { renderCartModal(); renderCartBar(); });
+      document.getElementById("openCartBtn").addEventListener("click", () => { renderCartModal(); cartModal.classList.add("open"); });
+      document.getElementById("closeCartBtn").addEventListener("click", () => cartModal.classList.remove("open"));
+      cartModal.addEventListener("click", (e) => { if (e.target === cartModal) cartModal.classList.remove("open"); });
+
+      document.getElementById("sendWaBtn").addEventListener("click", () => {
+        if (!state.cart.length) { alert("أضف صنفاً واحداً على الأقل قبل الإرسال."); return; }
+        const customer = (document.getElementById("customerName").value || "").trim();
+        const zoneOpt = deliveryZoneEl.options[deliveryZoneEl.selectedIndex];
+        const zoneLabel = (zoneOpt && zoneOpt.dataset.label) || "";
+        const address = (deliveryAddressEl.value || "").trim();
+        const deliveryTime = deliveryTimeEl.value;
+        const notes = (orderNotesEl.value || "").trim();
+        const { subtotal, delivery, total } = getTotals();
+
+        const lines = [
+          "مرحباً عطارتي، هذا طلبي:",
+          ...state.cart.map((c) => "- " + c.name + " (" + c.packLabel + ") × " + c.qty + " = " + (c.price * c.qty).toFixed(2) + " د.أ"),
+          "------------------",
+          "مجموع الأصناف: " + subtotal.toFixed(2) + " د.أ",
+          "تكلفة التسليم (" + zoneLabel + "): " + delivery.toFixed(2) + " د.أ",
+          "المجموع التقريبي: " + total.toFixed(2) + " د.أ",
+          "طريقة الدفع: " + state.paymentMethod,
+          "موعد التسليم: " + deliveryTime
+        ];
+        if (customer) lines.push("الاسم: " + customer);
+        if (address) lines.push("العنوان: " + address);
+        if (notes) lines.push("ملاحظات: " + notes);
+
+        window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+      });
+
+      try {
+        renderCategories();
+        renderCatalog();
+        renderCartBar();
+      } catch (err) {
+        if (gridEl) gridEl.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#b87a2a;">تعذر تحميل الأصناف، يرجى تحديث الصفحة.</p>';
+      }
+    })();
+  </script>
+</body>
+</html>
