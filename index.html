@@ -453,7 +453,8 @@
     }
 
     .field input,
-    .field select {
+    .field select,
+    .field textarea {
       width: 100%;
       padding: 10px 12px;
       border: 1px solid var(--border);
@@ -461,6 +462,36 @@
       font-family: inherit;
       font-size: 0.94rem;
       background: #fff;
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    .payment-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .pay-btn {
+      border: 1.5px solid var(--border);
+      background: #faf8f4;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .pay-btn.active {
+      background: #eaf4ee;
+      border-color: var(--brand);
+      color: var(--brand-dark);
     }
 
     .send-wa-btn {
@@ -558,10 +589,8 @@
       <div class="field">
         <label for="deliveryZone">منطقة التوصيل وتكلفتها</label>
         <select id="deliveryZone">
-          <option value="0" data-label="استلام من المحل (السلط)">استلام من المحل (السلط) — مجاناً</option>
           <option value="1.50" data-label="السلط — داخل المدينة">السلط — داخل المدينة (1.50 د.أ)</option>
           <option value="2.50" data-label="السلط — الأطراف">السلط — الأطراف (2.50 د.أ)</option>
-          <option value="3.50" data-label="عمّان / مناطق أخرى">عمّان / مناطق أخرى (3.50 د.أ)</option>
         </select>
       </div>
 
@@ -578,6 +607,19 @@
           <option value="غداً مساءً (4:00 - 8:00)">غداً مساءً (4:00 - 8:00)</option>
           <option value="حسب الاتفاق على واتساب">حسب الاتفاق على واتساب</option>
         </select>
+      </div>
+
+      <div class="field">
+        <label>طريقة الدفع</label>
+        <div class="payment-options">
+          <button type="button" class="pay-btn active" data-payment="الدفع نقداً عند الاستلام">💵 الدفع نقداً</button>
+          <button type="button" class="pay-btn" data-payment="CliQ">📲 CliQ</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="orderNotes">ملاحظات إضافية (اختياري)</label>
+        <textarea id="orderNotes" placeholder="مثال: الكمون مطحون ناعم، أو أي ملاحظة للتوصيل..."></textarea>
       </div>
 
       <button id="sendWaBtn" class="send-wa-btn" type="button">إرسال الطلب عبر واتساب</button>
@@ -686,7 +728,8 @@
       category: "الكل",
       search: "",
       selectedPack: {},
-      cart: []
+      cart: [],
+      paymentMethod: "الدفع نقداً عند الاستلام"
     };
 
     CATALOG.forEach((item) => {
@@ -702,6 +745,16 @@
     const deliveryZoneEl = document.getElementById("deliveryZone");
     const deliveryAddressEl = document.getElementById("deliveryAddress");
     const deliveryTimeEl = document.getElementById("deliveryTime");
+    const orderNotesEl = document.getElementById("orderNotes");
+    const payBtns = document.querySelectorAll(".pay-btn");
+
+    payBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        payBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.paymentMethod = btn.dataset.payment;
+      });
+    });
 
     function getCategories() {
       return ["الكل", ...new Set(CATALOG.map((i) => i.category))];
@@ -818,114 +871,4 @@
 
     function getTotals() {
       const count = state.cart.reduce((sum, c) => sum + c.qty, 0);
-      const subtotal = state.cart.reduce((sum, c) => sum + c.price * c.qty, 0);
-      const delivery = state.cart.length ? getDeliveryFee() : 0;
-      const total = subtotal + delivery;
-      return { count, subtotal, delivery, total };
-    }
-
-    function renderCartBar() {
-      const { count, total } = getTotals();
-      barTotalEl.textContent = `طلبي: ${count} أصناف · ${total.toFixed(2)} د.أ`;
-    }
-
-    function renderCartModal() {
-      if (!state.cart.length) {
-        cartItemsEl.innerHTML = '<p style="color:#5c665d;text-align:center;">السلة فارغة حالياً. أضف أصنافاً من الكتالوج.</p>';
-        return;
-      }
-
-      const { subtotal, delivery, total } = getTotals();
-      cartItemsEl.innerHTML =
-        state.cart
-          .map(
-            (c) => `
-          <div class="cart-item">
-            <div>
-              <strong>${c.name}</strong>
-              <div style="font-size:0.84rem;color:#5c665d;">${c.packLabel} · ${(c.price * c.qty).toFixed(2)} د.أ</div>
-            </div>
-            <div class="qty-controls">
-              <button type="button" class="qty-btn" data-key="${c.key}" data-d="-1">-</button>
-              <span>${c.qty}</span>
-              <button type="button" class="qty-btn" data-key="${c.key}" data-d="1">+</button>
-            </div>
-          </div>
-        `
-          )
-          .join("") +
-        `<div style="margin-top:12px;font-size:0.92rem;display:flex;justify-content:space-between;">
-          <span>مجموع الأصناف</span>
-          <span>${subtotal.toFixed(2)} د.أ</span>
-        </div>
-        <div style="margin-top:6px;font-size:0.92rem;display:flex;justify-content:space-between;color:#5c665d;">
-          <span>تكلفة التسليم</span>
-          <span>${delivery.toFixed(2)} د.أ</span>
-        </div>
-        <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-weight:800;display:flex;justify-content:space-between;">
-          <span>المجموع التقريبي مع التوصيل</span>
-          <span>${total.toFixed(2)} د.أ</span>
-        </div>`;
-
-      cartItemsEl.querySelectorAll(".qty-btn").forEach((btn) => {
-        btn.addEventListener("click", () => updateQty(btn.dataset.key, Number(btn.dataset.d)));
-      });
-    }
-
-    searchInput.addEventListener("input", (e) => {
-      state.search = e.target.value;
-      renderCatalog();
-    });
-
-    deliveryZoneEl.addEventListener("change", () => {
-      renderCartModal();
-      renderCartBar();
-    });
-
-    document.getElementById("openCartBtn").addEventListener("click", () => {
-      renderCartModal();
-      cartModal.classList.add("open");
-    });
-
-    document.getElementById("closeCartBtn").addEventListener("click", () => {
-      cartModal.classList.remove("open");
-    });
-
-    cartModal.addEventListener("click", (e) => {
-      if (e.target === cartModal) cartModal.classList.remove("open");
-    });
-
-    document.getElementById("sendWaBtn").addEventListener("click", () => {
-      if (!state.cart.length) {
-        alert("أضف صنفاً واحداً على الأقل قبل الإرسال.");
-        return;
-      }
-      const customer = document.getElementById("customerName").value.trim();
-      const zoneOpt = deliveryZoneEl.options[deliveryZoneEl.selectedIndex];
-      const zoneLabel = zoneOpt?.dataset.label || "";
-      const address = deliveryAddressEl.value.trim();
-      const deliveryTime = deliveryTimeEl.value;
-      const { subtotal, delivery, total } = getTotals();
-
-      const lines = [
-        "\u200Fمرحباً عطارتي، هذا طلبي:",
-        ...state.cart.map((c) => `\u200F- ${c.name} (${c.packLabel}) × ${c.qty} = ${(c.price * c.qty).toFixed(2)} د.أ`),
-        "------------------",
-        `\u200Fمجموع الأصناف: ${subtotal.toFixed(2)} د.أ`,
-        `\u200Fتكلفة التسليم (${zoneLabel}): ${delivery.toFixed(2)} د.أ`,
-        `\u200Fالمجموع التقريبي: ${total.toFixed(2)} د.أ`,
-        `\u200Fموعد التسليم: ${deliveryTime}`
-      ];
-      if (customer) lines.push(`\u200Fالاسم: ${customer}`);
-      if (address) lines.push(`\u200Fالعنوان: ${address}`);
-
-      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(lines.join("\n"))}`;
-      window.open(url, "_blank", "noopener");
-    });
-
-    renderCategories();
-    renderCatalog();
-    renderCartBar();
-  </script>
-</body>
-</html>
+      const subtotal = state.cart.reduce((sum, c) => sum + c.price * c.qty,
