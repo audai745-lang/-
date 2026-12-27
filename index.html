@@ -279,6 +279,44 @@
       word-break: break-word;
     }
 
+    .scroll-top-btn {
+      position: fixed;
+      left: 16px;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid var(--brand);
+      background: #ffffff;
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(27, 34, 30, 0.12);
+      cursor: pointer;
+      z-index: 45;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .scroll-top-btn.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .scroll-top-btn:hover {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .scroll-top-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
     .cart-bar {
       position: fixed;
       bottom: 0;
@@ -479,22 +517,35 @@
       cursor: wait;
     }
 
-    .payment-options {
+    .payment-options,
+    .modal-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .pay-btn {
-      border: 1.5px solid var(--border);
-      background: #ffffff;
-      color: var(--ink);
+    .modal-actions {
+      margin-top: 14px;
+    }
+
+    .pay-btn,
+    .send-wa-btn,
+    .back-home-btn {
       border-radius: 10px;
       padding: 10px 12px;
       font-family: inherit;
       font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .pay-btn,
+    .back-home-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
     }
 
     .pay-btn.active {
@@ -503,18 +554,21 @@
       color: var(--brand-dark);
     }
 
+    .back-home-btn:hover {
+      background: #eef6f1;
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
     .send-wa-btn {
-      width: 100%;
-      margin-top: 14px;
+      border: 1.5px solid var(--whatsapp);
       background: var(--whatsapp);
       color: #ffffff;
-      border: none;
-      border-radius: 12px;
-      padding: 12px;
-      font-family: inherit;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
+    }
+
+    .send-wa-btn:hover {
+      background: #14854a;
+      border-color: #14854a;
     }
   </style>
 </head>
@@ -544,6 +598,13 @@
     </p>
   </main>
 
+  <button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="العودة إلى أعلى الصفحة" title="العودة للأعلى">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19V5" />
+      <path d="m5 12 7-7 7 7" />
+    </svg>
+  </button>
+
   <div class="cart-bar">
     <div class="cart-bar-inner">
       <div class="cart-summary">
@@ -553,9 +614,7 @@
       <button id="openCartBtn" class="open-cart-btn" type="button">عرض طلبي</button>
     </div>
   </div>
-<button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="الصعود إلى أعلى القائمة" title="أعلى القائمة">↑</button>
 
-  
   <div id="cartModal" class="modal-backdrop" aria-hidden="true">
     <div class="modal">
       <div class="modal-head">
@@ -627,12 +686,10 @@
 
       <div id="formError" class="form-error" role="alert"></div>
 
-    <div class="modal-actions">
-     <button id="backToMenuBtn" class="back-menu-btn" type="button">القائمة الرئيسة</button>
-     <button id="sendWaBtn" class="send-wa-btn" type="button">إرسال عبر واتساب</button>
-   </div>
-
-</div>
+      <div class="modal-actions">
+        <button id="sendWaBtn" class="send-wa-btn" type="button">إرسال عبر واتساب</button>
+        <button id="backToMainBtn" class="back-home-btn" type="button">القائمة الرئيسية</button>
+      </div>
     </div>
   </div>
 
@@ -651,7 +708,6 @@
         return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
       }
 
-      // نسخة احتياطية (fallback) في حال تعذّر تحميل products.json
       const FALLBACK_CATALOG = [
         { id: "cumin", name: "كمون حب / مطحون", category: "بهارات", image: svgPlaceholder("🌾", "#f7f5ee"), desc: "نكهة عطرية قوية ومناسب للطبخ والخلطات.", packs: [{ label: "100 غ", price: 0.85 }, { label: "250 غ", price: 1.95 }, { label: "500 غ", price: 3.60 }] },
         { id: "zaatar", name: "زعتر بلدي بالسمسم", category: "خلطات وأعشاب", image: svgPlaceholder("🌿", "#eff6f1"), desc: "خلطة يومية للفطور مع زيت الزيتون.", packs: [{ label: "250 غ", price: 1.50 }, { label: "500 غ", price: 2.85 }, { label: "1 كغ", price: 5.40 }] },
@@ -717,7 +773,33 @@
       const deliveryTimeEl = document.getElementById("deliveryTime");
       const orderNotesEl = document.getElementById("orderNotes");
       const formErrorEl = document.getElementById("formError");
+      const scrollTopBtn = document.getElementById("scrollTopBtn");
+      const backToMainBtn = document.getElementById("backToMainBtn");
       const payBtns = Array.from(document.querySelectorAll(".pay-btn"));
+
+      function updateScrollTopVisibility() {
+        if (!scrollTopBtn || !gridEl) return;
+        const cards = gridEl.querySelectorAll(".card");
+        if (cards.length < 16) {
+          scrollTopBtn.classList.remove("show");
+          return;
+        }
+        const targetIndex = Math.min(cards.length - 1, 15); // بعد 16 منتجاً
+        const targetCard = cards[targetIndex];
+        const triggerY = targetCard.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.2;
+        if (window.scrollY >= triggerY) {
+          scrollTopBtn.classList.add("show");
+        } else {
+          scrollTopBtn.classList.remove("show");
+        }
+      }
+
+      scrollTopBtn?.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      window.addEventListener("scroll", updateScrollTopVisibility, { passive: true });
+      window.addEventListener("resize", updateScrollTopVisibility);
 
       function showFormError(msg, el) {
         if (!formErrorEl) return;
@@ -810,6 +892,7 @@
         );
         if (!items.length) {
           gridEl.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#5c6760;">لا توجد أصناف مطابقة للبحث.</p>';
+          updateScrollTopVisibility();
           return;
         }
         const fallbackImg = svgPlaceholder("🌿", "#f3f6f4");
@@ -854,6 +937,8 @@
             renderCartBar();
           });
         });
+
+        updateScrollTopVisibility();
       }
 
       function renderCartModal() {
@@ -959,6 +1044,10 @@
         cartModal.classList.add("open");
       });
       document.getElementById("closeCartBtn").addEventListener("click", () => cartModal.classList.remove("open"));
+      backToMainBtn?.addEventListener("click", () => {
+        cartModal.classList.remove("open");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
       cartModal.addEventListener("click", (e) => {
         if (e.target === cartModal) cartModal.classList.remove("open");
       });
@@ -1054,10 +1143,3 @@
   </script>
 </body>
 </html>
-
-
-
-
-
-
-
