@@ -540,7 +540,7 @@
     <section id="catalogGrid" class="grid"></section>
 
     <p class="note">
-      الأسعار إرشادية بالدينار الأردني ( د.أ )، ويتم تأكيد التوفر والتوصيل النهائي عبر واتساب.
+      الأسعار إرشادية بالدينار الأردني (د.أ)، ويتم تأكيد التوفر والتوصيل النهائي عبر واتساب.
     </p>
   </main>
 
@@ -632,6 +632,7 @@
   <script>
     (function () {
       const WHATSAPP_NUMBER = "962786645862";
+      const PRODUCTS_URL = "./products.json";
 
       function svgPlaceholder(label, bg) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
@@ -643,7 +644,8 @@
         return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
       }
 
-      const CATALOG = [
+      // نسخة احتياطية (fallback) في حال تعذّر تحميل products.json
+      const FALLBACK_CATALOG = [
         { id: "cumin", name: "كمون حب / مطحون", category: "بهارات", image: svgPlaceholder("🌾", "#f7f5ee"), desc: "نكهة عطرية قوية ومناسب للطبخ والخلطات.", packs: [{ label: "100 غ", price: 0.85 }, { label: "250 غ", price: 1.95 }, { label: "500 غ", price: 3.60 }] },
         { id: "zaatar", name: "زعتر بلدي بالسمسم", category: "خلطات وأعشاب", image: svgPlaceholder("🌿", "#eff6f1"), desc: "خلطة يومية للفطور مع زيت الزيتون.", packs: [{ label: "250 غ", price: 1.50 }, { label: "500 غ", price: 2.85 }, { label: "1 كغ", price: 5.40 }] },
         { id: "turmeric", name: "كركم أصلي مطحون", category: "بهارات", image: svgPlaceholder("✨", "#fcf7eb"), desc: "لون طبيعي وجودة عالية للأرز والمرق.", packs: [{ label: "100 غ", price: 0.75 }, { label: "250 غ", price: 1.70 }, { label: "500 غ", price: 3.20 }] },
@@ -654,6 +656,8 @@
         { id: "chickpeas", name: "حمص حب بلدي", category: "بقوليات وحبوب", image: svgPlaceholder("🫘", "#f8f4ea"), desc: "مناسب للحمص والفتة والطبخ.", packs: [{ label: "500 غ", price: 1.15 }, { label: "1 كغ", price: 2.20 }] }
       ];
 
+      let CATALOG = FALLBACK_CATALOG.slice();
+
       const state = {
         category: "الكل",
         search: "",
@@ -661,7 +665,33 @@
         cart: [],
         paymentMethod: "الدفع نقداً عند الاستلام"
       };
-      CATALOG.forEach((i) => { state.selectedPack[i.id] = 0; });
+
+      function initSelectedPacks() {
+        CATALOG.forEach((item, index) => {
+          if (!item.id) item.id = "item-" + index;
+          if (typeof state.selectedPack[item.id] !== "number") {
+            state.selectedPack[item.id] = 0;
+          }
+        });
+      }
+
+      function normalizeCatalogData(data) {
+        if (!Array.isArray(data) || !data.length) return null;
+        const fallbackImg = svgPlaceholder("🌿", "#f3f6f4");
+        return data
+          .filter((item) => item && item.name && Array.isArray(item.packs) && item.packs.length)
+          .map((item, idx) => ({
+            id: String(item.id || ("prod-" + idx)),
+            name: String(item.name),
+            category: String(item.category || "عام"),
+            image: item.image ? String(item.image) : fallbackImg,
+            desc: String(item.desc || ""),
+            packs: item.packs
+              .filter((p) => p && p.label && !Number.isNaN(Number(p.price)))
+              .map((p) => ({ label: String(p.label), price: Number(p.price) }))
+          }))
+          .filter((item) => item.packs.length > 0);
+      }
 
       const categoriesEl = document.getElementById("categories");
       const gridEl = document.getElementById("catalogGrid");
@@ -750,6 +780,7 @@
       function renderCategories() {
         if (!categoriesEl) return;
         const cats = ["الكل"].concat(Array.from(new Set(CATALOG.map((i) => i.category))));
+        if (!cats.includes(state.category)) state.category = "الكل";
         categoriesEl.innerHTML = cats
           .map((c) => '<button type="button" class="cat-btn ' + (state.category === c ? "active" : "") + '" data-cat="' + c + '">' + c + "</button>")
           .join("");
@@ -989,16 +1020,106 @@
         window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
       });
 
-      try {
+      async function loadProductsFromJson() {
+        try {
+          const res = await fetch(PRODUCTS_URL, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const rawData = await res.json();
+          const normalized = normalizeCatalogData(rawData);
+          if (normalized) {
+            CATALOG = normalized;
+            initSelectedPacks();
+          }
+        } catch (_) {
+          // يبقي على FALLBACK_CATALOG المضمّن في الصفحة
+        }
         renderCategories();
         renderCatalog();
         renderCartBar();
-      } catch (_) {
-        if (gridEl) {
-          gridEl.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#a86f24;">تعذر تحميل الأصناف، يرجى تحديث الصفحة.</p>';
-        }
       }
+
+      initSelectedPacks();
+      renderCategories();
+      renderCatalog();
+      renderCartBar();
+      loadProductsFromJson();
     })();
   </script>
 </body>
 </html>
+
+
+
+
+
+
+
+
+[
+  {
+    "id": "cumin",
+    "name": "كمون حب / مطحون",
+    "category": "بهارات",
+    "image": "",
+    "desc": "نكهة عطرية قوية ومناسب للطبخ والخلطات.",
+    "packs": [
+      { "label": "100 غ", "price": 0.85 },
+      { "label": "250 غ", "price": 1.95 },
+      { "label": "500 غ", "price": 3.60 }
+    ]
+  },
+  {
+    "id": "zaatar",
+    "name": "زعتر بلدي بالسمسم",
+    "category": "خلطات وأعشاب",
+    "image": "",
+    "desc": "خلطة يومية للفطور مع زيت الزيتون.",
+    "packs": [
+      { "label": "250 غ", "price": 1.50 },
+      { "label": "500 غ", "price": 2.85 },
+      { "label": "1 كغ", "price": 5.40 }
+    ]
+  }
+]{
+    "id": "cumin",
+    "name": "قرفه / مطحون",
+    "category": "بهارات",
+    "image": "",
+    "desc": "نكهة عطرية قوية ومناسب للطبخ والخلطات.",
+    "packs": [
+      { "label": "100 غ", "price": 0.85 },
+      { "label": "250 غ", "price": 1.95 },
+      { "label": "500 غ", "price": 3.60 }
+    ]{
+    "id": "cumin",
+    "name": "قرفه عيدان ",
+    "category": "بهارات",
+    "image": "",
+    "desc": "نكهة عطرية قوية ومناسب للطبخ والخلطات.",
+    "packs": [
+      { "label": "100 غ", "price": 0.85 },
+      { "label": "250 غ", "price": 1.95 },
+      { "label": "500 غ", "price": 3.60 }
+    ]
+{
+    "id": "cumin",
+    "name": "قهوة تركي / مطحون",
+    "category": "قهوة",
+    "image": "",
+    "desc": "نكهة عطرية قوية ومناسب للطبخ والخلطات.",
+    "packs": [
+      { "label": "100 غ", "price": 0.85 },
+      { "label": "250 غ", "price": 1.95 },
+      { "label": "500 غ", "price": 3.60 }
+    ]
+{
+    "id": "cumin",
+    "name": "قهوة ايطالي / مطحون",
+    "category": "قهوة",
+    "image": "",
+    "desc": "نكهة عطرية قوية ومناسب للطبخ والخلطات.",
+    "packs": [
+      { "label": "100 غ", "price": 0.85 },
+      { "label": "250 غ", "price": 1.95 },
+      { "label": "500 غ", "price": 3.60 }
+    ]
