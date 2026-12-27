@@ -43,7 +43,7 @@
     header {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
-      padding: 20px 0 24px;
+      padding: 18px 0 22px;
       position: sticky;
       top: 0;
       z-index: 30;
@@ -64,7 +64,6 @@
       display: grid;
       place-items: center;
       font-size: 22px;
-      font-weight: 800;
       flex-shrink: 0;
     }
 
@@ -82,7 +81,7 @@
     }
 
     .controls {
-      margin-top: 16px;
+      margin-top: 14px;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -134,7 +133,6 @@
       border-color: var(--brand);
     }
 
-    /* شبكة العرض: 2 أعمدة للهاتف، 4 أعمدة للتابلت والكمبيوتر */
     .grid {
       margin-top: 16px;
       display: grid;
@@ -418,6 +416,35 @@
 
     .field textarea { resize: vertical; min-height: 68px; }
 
+    .gps-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .gps-row input {
+      flex: 1;
+      direction: ltr;
+    }
+
+    .gps-btn {
+      border: 1.5px solid var(--brand);
+      background: #eef6f1;
+      color: var(--brand-dark);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .gps-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
     .payment-options {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -479,7 +506,7 @@
     <section id="catalogGrid" class="grid"></section>
 
     <p class="note">
-      الأسعار إرشادية بالدينار الأردني ( د.أ )، ويتم تأكيد التوفر والتوصيل النهائي عبر واتساب.
+      الأسعار إرشادية بالدينار الأردني (د.أ)، ويتم تأكيد التوفر والتوصيل النهائي عبر واتساب.
     </p>
   </main>
 
@@ -516,7 +543,7 @@
         <label for="deliveryZone">منطقة التوصيل وتكلفتها</label>
         <select id="deliveryZone">
           <option value="1.50" data-label="السلط — داخل المدينة">السلط — داخل المدينة (1.50 د.أ)</option>
-          <option value="2.50" data-label="السلط — الضواحي">السلط — الضواحي (2.50 د.أ)</option>
+          <option value="2.50" data-label="السلط — الأطراف">السلط — الأطراف (2.50 د.أ)</option>
         </select>
       </div>
 
@@ -534,8 +561,8 @@
       </div>
 
       <div class="field">
-        <label for="recipientPhone">رقم فعّال للمستلم</label>
-        <input id="recipientPhone" type="tel" placeholder="مثال: 0791234567" />
+        <label for="recipientPhone">رقم المستلم الفعّال</label>
+        <input id="recipientPhone" type="tel" inputmode="tel" dir="ltr" placeholder="مثال: 07XXXXXXXX" />
       </div>
 
       <div class="field">
@@ -579,7 +606,6 @@
         return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
       }
 
-      // أضف أو حدّث أصناف مطاحن البرق هنا (مع رابط صورة image أو الإبقاء على الصورة المضمنة)
       const CATALOG = [
         { id: "cumin", name: "كمون حب / مطحون", category: "بهارات", image: svgPlaceholder("🌾", "#f7f5ee"), desc: "نكهة عطرية قوية ومناسب للطبخ والخلطات.", packs: [{ label: "100 غ", price: 0.85 }, { label: "250 غ", price: 1.95 }, { label: "500 غ", price: 3.60 }] },
         { id: "zaatar", name: "زعتر بلدي بالسمسم", category: "خلطات وأعشاب", image: svgPlaceholder("🌿", "#eff6f1"), desc: "خلطة يومية للفطور مع زيت الزيتون.", packs: [{ label: "250 غ", price: 1.50 }, { label: "500 غ", price: 2.85 }, { label: "1 كغ", price: 5.40 }] },
@@ -609,9 +635,10 @@
       const cartModal = document.getElementById("cartModal");
       const cartItemsEl = document.getElementById("cartItems");
       const deliveryZoneEl = document.getElementById("deliveryZone");
-      const gpsLocationEl = document.getElementById("gpsLocation");
+      const gpsInput = document.getElementById("gpsAddress");
+      const detectGpsBtn = document.getElementById("detectGpsBtn");
       const deliveryAddressEl = document.getElementById("deliveryAddress");
-      const recipientPhoneEl = document.getElementById("recipientPhone");
+      const phoneInput = document.getElementById("recipientPhone");
       const deliveryTimeEl = document.getElementById("deliveryTime");
       const orderNotesEl = document.getElementById("orderNotes");
       const payBtns = Array.from(document.querySelectorAll(".pay-btn"));
@@ -633,10 +660,22 @@
           const u = new URL(val);
           const isHttp = u.protocol === "https:" || u.protocol === "http:";
           const host = u.hostname.toLowerCase();
-          return isHttp && (host.includes("google.") || host.includes("goo.gl") || host.includes("maps.apple.com") || host.includes("waze.com"));
+          return isHttp && (
+            host.includes("google.") ||
+            host.includes("goo.gl") ||
+            host.includes("maps.apple.com") ||
+            host.includes("waze.com")
+          );
         } catch (_) {
           return false;
         }
+      }
+
+      function normalizeJordanPhone(raw) {
+        const digits = (raw || "").replace(/\D/g, "");
+        if (/^07[789]\d{7}$/.test(digits)) return digits;
+        if (/^9627[789]\d{7}$/.test(digits)) return "0" + digits.slice(3);
+        return null;
       }
 
       function renderCartBar() {
@@ -768,6 +807,30 @@
         });
       }
 
+      detectGpsBtn?.addEventListener("click", () => {
+        if (!navigator.geolocation) {
+          alert("المتصفح لا يدعم تحديد الموقع، يمكنك لصق رابط الخريطة يدوياً.");
+          return;
+        }
+        detectGpsBtn.disabled = true;
+        detectGpsBtn.textContent = "جاري التحديد...";
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords;
+            gpsInput.value = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+            detectGpsBtn.disabled = false;
+            detectGpsBtn.textContent = "موقعي GPS";
+          },
+          () => {
+            alert("تعذر تحديد الموقع تلقائياً (قد يكون متوقفاً على الكمبيوتر أو مرفوضاً). الصق رابط الخريطة يدوياً.");
+            detectGpsBtn.disabled = false;
+            detectGpsBtn.textContent = "موقعي GPS";
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
       payBtns.forEach((b) => {
         b.addEventListener("click", () => {
           payBtns.forEach((x) => x.classList.remove("active"));
@@ -802,15 +865,20 @@
         const customer = (document.getElementById("customerName").value || "").trim();
         const zoneOpt = deliveryZoneEl.options[deliveryZoneEl.selectedIndex];
         const zoneLabel = (zoneOpt && zoneOpt.dataset.label) || "";
-        const gps = (gpsLocationEl.value || "").trim();
+        const gps = (gpsInput.value || "").trim();
         const address = (deliveryAddressEl.value || "").trim();
-        const phone = (recipientPhoneEl.value || "").trim();
+        const rawPhone = (phoneInput.value || "").trim();
+        const cleanPhone = normalizeJordanPhone(rawPhone);
         const deliveryTime = deliveryTimeEl.value;
         const notes = (orderNotesEl.value || "").trim();
         const { count, subtotal, delivery, total } = getTotals();
 
         if (gps && !isValidGpsUrl(gps)) {
           alert("يرجى إدخال رابط خرائط صحيح (Google Maps / Waze / Apple Maps) أو تركه فارغاً.");
+          return;
+        }
+        if (rawPhone && !cleanPhone) {
+          alert("يرجى إدخال رقم مستلم أردني فعّال (مثال: 0791234567).");
           return;
         }
 
@@ -826,7 +894,7 @@
         if (customer) lines.push("الاسم: " + customer);
         if (gps) lines.push("موقع GPS: " + gps);
         if (address) lines.push("العنوان: " + address);
-        if (phone) lines.push("رقم المستلم: " + phone);
+        if (cleanPhone) lines.push("رقم المستلم: " + cleanPhone);
         lines.push("موعد التسليم: " + deliveryTime);
         lines.push("طريقة الدفع: " + state.paymentMethod);
         if (notes) lines.push("ملاحظات: " + notes);
