@@ -784,7 +784,7 @@
           scrollTopBtn.classList.remove("show");
           return;
         }
-        const targetIndex = Math.min(cards.length - 1, 15); // بعد 16 منتجاً
+        const targetIndex = Math.min(cards.length - 1, 15); // بعد 8 منتجاً
         const targetCard = cards[targetIndex];
         const triggerY = targetCard.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.2;
         if (window.scrollY >= triggerY) {
