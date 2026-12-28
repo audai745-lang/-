@@ -42,28 +42,9 @@
       justify-content: space-between;
     }
 
-    .brand {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      color: var(--brand-dark);
-    }
-
-    .brand small {
-      color: var(--muted);
-      font-size: 0.85rem;
-    }
-
-    .header-actions {
-      display: flex;
-      gap: 10px;
-      align-items: center;
-    }
+    .brand { display: flex; flex-direction: column; gap: 2px; }
+    .brand h1 { margin: 0; font-size: 1.25rem; color: var(--brand-dark); }
+    .brand small { color: var(--muted); font-size: 0.85rem; }
 
     button {
       cursor: pointer;
@@ -78,26 +59,11 @@
     }
 
     button:hover { background: #f0f3f1; }
-
-    button.primary {
-      background: var(--brand);
-      border-color: var(--brand);
-      color: #fff;
-    }
-
+    button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
     button.primary:hover { background: var(--brand-dark); }
+    button.danger { color: #9e1b1b; border-color: #f0c7c7; background: #fff7f7; }
 
-    button.danger {
-      color: #9e1b1b;
-      border-color: #f0c7c7;
-      background: #fff7f7;
-    }
-
-    .container {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 20px;
-    }
+    .container { max-width: 1280px; margin: 0 auto; padding: 20px; }
 
     .toolbar {
       display: grid;
@@ -156,25 +122,9 @@
       background: #eef2ef;
     }
 
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      font-size: 0.78rem;
-    }
-
-    .badge {
-      background: #eef3f0;
-      color: var(--muted);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .badge.origin {
-      background: var(--accent);
-      color: var(--brand-dark);
-      font-weight: 600;
-    }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 0.78rem; }
+    .badge { background: #eef3f0; color: var(--muted); padding: 2px 8px; border-radius: 999px; }
+    .badge.origin { background: var(--accent); color: var(--brand-dark); font-weight: 600; }
 
     .price-row {
       display: flex;
@@ -184,16 +134,8 @@
       padding-top: 6px;
     }
 
-    .price {
-      font-size: 1.08rem;
-      font-weight: 700;
-      color: var(--brand-dark);
-    }
-
-    .weight {
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
+    .price { font-size: 1.08rem; font-weight: 700; color: var(--brand-dark); }
+    .weight { font-size: 0.85rem; color: var(--muted); }
 
     .drawer-backdrop {
       position: fixed;
@@ -236,16 +178,8 @@
       align-items: center;
     }
 
-    .qty-controls {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .qty-controls button {
-      padding: 4px 10px;
-      border-radius: 8px;
-    }
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+    .qty-controls button { padding: 4px 10px; border-radius: 8px; }
 
     .box {
       border: 1px solid var(--border);
@@ -294,11 +228,9 @@
       <h1>طلبك عندك</h1>
       <small>توصيل خلال 12 ساعة داخل السلط • خلال 48 ساعة خارج السلط</small>
     </div>
-    <div class="header-actions">
-      <button id="openCartBtn" class="primary">
-        سلة (طلبي) (<span id="cartCount">0</span>)
-      </button>
-    </div>
+    <button id="openCartBtn" class="primary">
+      سلة (طلبي) (<span id="cartCount">0</span>)
+    </button>
   </header>
 
   <main class="container">
@@ -316,7 +248,7 @@
     </div>
 
     <div class="status-bar">
-      <div id="catalogStats">جاري تحميل كتالوج المنتجات ()...</div>
+      <div id="catalogStats">جاري تحميل كتالوج المنتجات (products.json)...</div>
       <div id="activeOrderBadge"></div>
     </div>
 
@@ -358,7 +290,7 @@
 
         <label>
           الاسم الكامل
-          <input id="customerName" type="text" required placeholder="مثال: عدي..." />
+          <input id="customerName" type="text" required placeholder="الاسم الكامل" />
         </label>
 
         <label>
@@ -397,7 +329,7 @@
   </div>
 
   <script>
-    
+    const JSON_URL = "./products.json";
     const STORAGE_KEYS = {
       cart: "talabak_andak_cart_v1",
       checkout: "talabak_andak_checkout_v1",
@@ -437,83 +369,44 @@
       } catch {}
     }
 
-    function parseCsvLine(line) {
-      const result = [];
-      let current = "";
-      let inQuotes = false;
-      for (let i = 0; i < line.length; i++) {
-        const ch = line[i];
-        if (ch === '"') {
-          if (inQuotes && line[i + 1] === '"') {
-            current += '"';
-            i++;
-          } else {
-            inQuotes = !inQuotes;
-          }
-        } else if (ch === "," && !inQuotes) {
-          result.push(current.trim());
-          current = "";
-        } else {
-          current += ch;
-        }
-      }
-      result.push(current.trim());
-      return result;
-    }
+    function normalizeProduct(item, i) {
+      const sku = item.SKU || item.sku || item.id || `PRD-${i + 1}`;
+      const name = item["اسم المنتج"] || item.name || item.title || `منتج ${i + 1}`;
+      const category = item["الفئة الرئيسية"] || item.category || "عام";
+      const subcategory = item["القسم الفرعي"] || item.subcategory || "";
+      const origin = item["المنشأ"] || item.origin || "بلدي";
+      const unit = item["وحدة البيع"] || item.unit || "وحدة";
+      const weight = parseFloat(item["الوزن (كغم)"] ?? item.weight ?? 0) || 0;
+      const price = parseFloat(item["سعر البيع (د.أ)"] ?? item.price ?? 0) || 0;
+      const imgRaw = String(item["رابط الصورة"] || item.image || "").trim();
+      const image = /^https?:\/\//i.test(imgRaw) && !imgRaw.includes("example.com")
+        ? imgRaw
+        : `https://placehold.co/400x240/e8f3ec/154e2f?text=${encodeURIComponent(sku)}`;
 
-    function parseCsv(text) {
-      const clean = text.replace(/^\uFEFF/, "");
-      const lines = clean.split(/\r?\n/).filter((l) => l.trim().length > 0);
-      if (lines.length < 2) return [];
-      const headers = parseCsvLine(lines[0]);
-
-      return lines.slice(1).map((line, i) => {
-        const cols = parseCsvLine(line);
-        const row = {};
-        headers.forEach((h, idx) => { row[h] = cols[idx] ?? ""; });
-
-        const price = parseFloat(row["سعر البيع (د.أ)"] || row["price"] || "0") || 0;
-        const weight = parseFloat(row["الوزن (كغم)"] || row["weight"] || "0") || 0;
-        const imgRaw = (row["رابط الصورة"] || "").trim();
-        const safeImg = /^https?:\/\//i.test(imgRaw) && !imgRaw.includes("example.com")
-          ? imgRaw
-          : `https://placehold.co/400x240/e8f3ec/154e2f?text=${encodeURIComponent(row["SKU"] || "PRD")}`;
-
-        return {
-          sku: row["SKU"] || `PRD-${i + 1}`,
-          name: row["اسم المنتج"] || `منتج ${i + 1}`,
-          category: row["الفئة الرئيسية"] || "عام",
-          subcategory: row["القسم الفرعي"] || "",
-          origin: row["المنشأ"] || "بلدي",
-          unit: row["وحدة البيع"] || "وحدة",
-          weight,
-          price,
-          stock: parseInt(row["الكمية المتوفرة"] || "50", 10) || 0,
-          image: safeImg
-        };
-      });
+      return { sku, name, category, subcategory, origin, unit, weight, price, image };
     }
 
     async function loadCatalog() {
       try {
-        const res = await fetch(CSV_URL, { cache: "no-store" });
+        const res = await fetch(JSON_URL, { cache: "no-store" });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const text = await res.text();
-        allProducts = parseCsv(text);
-        if (!allProducts.length) throw new Error("Empty CSV");
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data.products) ? data.products : []);
+        allProducts = list.map(normalizeProduct);
 
         populateCategories();
         applyFilters();
         document.getElementById("catalogStats").textContent =
-          `تم تحميل ${allProducts.length} منتجاً من `;
+          `تم تحميل ${allProducts.length} منتجاً من products.json`;
       } catch (err) {
         document.getElementById("catalogStats").textContent =
-          `تعذر قراءة  (${err.message}). تأكد من وجود الملف في جذر المستودع.`;
+          `تعذر قراءة products.json (${err.message}). تأكد من وجود الملف وصحة صياغة JSON.`;
       }
     }
 
     function populateCategories() {
       const select = document.getElementById("categoryFilter");
+      select.innerHTML = `<option value="">كل الفئات</option>`;
       const categories = [...new Set(allProducts.map((p) => p.category))].filter(Boolean);
       categories.forEach((cat) => {
         const opt = document.createElement("option");
@@ -580,13 +473,7 @@
       if (existing) {
         existing.qty += 1;
       } else {
-        state.cart.push({
-          sku: prod.sku,
-          name: prod.name,
-          price: prod.price,
-          weight: prod.weight,
-          qty: 1
-        });
+        state.cart.push({ sku: prod.sku, name: prod.name, price: prod.price, weight: prod.weight, qty: 1 });
       }
       saveJson(STORAGE_KEYS.cart, state.cart);
       renderCart();
@@ -596,33 +483,23 @@
       const item = state.cart.find((i) => i.sku === sku);
       if (!item) return;
       item.qty += delta;
-      if (item.qty <= 0) {
-        state.cart = state.cart.filter((i) => i.sku !== sku);
-      }
+      if (item.qty <= 0) state.cart = state.cart.filter((i) => i.sku !== sku);
       saveJson(STORAGE_KEYS.cart, state.cart);
       renderCart();
     }
 
-    function getDeliveryHours(zone) {
-      return zone === "salt" ? 12 : 48;
-    }
-
-    function getDeliveryFee(zone, subtotal) {
-      if (subtotal === 0) return 0;
-      return zone === "salt" ? 1.5 : 4.5;
-    }
+    function getDeliveryHours(zone) { return zone === "salt" ? 12 : 48; }
+    function getDeliveryFee(zone, subtotal) { return subtotal === 0 ? 0 : (zone === "salt" ? 1.5 : 4.5); }
 
     function renderCart() {
       const container = document.getElementById("cartItemsContainer");
-      const countEl = document.getElementById("cartCount");
-
       const totalQty = state.cart.reduce((sum, i) => sum + i.qty, 0);
       const subtotal = state.cart.reduce((sum, i) => sum + i.price * i.qty, 0);
       const zone = state.checkout.deliveryZone || "salt";
       const fee = getDeliveryFee(zone, subtotal);
       const total = subtotal + fee;
 
-      countEl.textContent = totalQty;
+      document.getElementById("cartCount").textContent = totalQty;
       document.getElementById("subtotalText").textContent = `${subtotal.toFixed(2)} د.أ`;
       document.getElementById("deliveryFeeText").textContent = `${fee.toFixed(2)} د.أ`;
       document.getElementById("totalText").textContent = `${total.toFixed(2)} د.أ`;
@@ -655,7 +532,6 @@
       const pickupVal = document.getElementById("pickupSchedule").value;
       const hours = getDeliveryHours(zone);
       const zoneLabel = zone === "salt" ? "السلط" : "خارج السلط";
-
       const baseTime = pickupVal ? new Date(pickupVal) : new Date();
       const validBase = isNaN(baseTime.getTime()) ? new Date() : baseTime;
       const eta = new Date(validBase.getTime() + hours * 3600 * 1000);
@@ -695,25 +571,13 @@
     function renderActiveOrder() {
       const receiptEl = document.getElementById("orderReceiptContainer");
       const badgeEl = document.getElementById("activeOrderBadge");
-
-      if (countdownInterval) {
-        clearInterval(countdownInterval);
-        countdownInterval = null;
-      }
-
-      if (!state.lastOrder) {
-        receiptEl.innerHTML = "";
-        badgeEl.textContent = "";
-        return;
-      }
+      if (countdownInterval) { clearInterval(countdownInterval); countdownInterval = null; }
+      if (!state.lastOrder) { receiptEl.innerHTML = ""; badgeEl.textContent = ""; return; }
 
       const order = state.lastOrder;
       const tick = () => {
-        const now = Date.now();
-        const remainingMs = order.deadlineEpoch - now;
-        const remText = formatRemaining(remainingMs);
+        const remText = formatRemaining(order.deadlineEpoch - Date.now());
         badgeEl.textContent = `طلب نشط #${order.id} • متبقي: ${remText}`;
-
         receiptEl.innerHTML = `
           <div class="order-receipt">
             <strong>تم تأكيد الطلب #${escapeHtml(order.id)}</strong><br/>
@@ -726,34 +590,19 @@
           </div>
         `;
       };
-
       tick();
       countdownInterval = setInterval(tick, 1000);
     }
 
     function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
+      return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
     }
+    function escapeAttr(str) { return String(str).replace(/'/g, "\\'"); }
 
-    function escapeAttr(str) {
-      return String(str).replace(/'/g, "\\'");
-    }
-
-    // Events
-    document.getElementById("openCartBtn").addEventListener("click", () => {
-      document.getElementById("cartDrawerBackdrop").classList.add("open");
-    });
-    document.getElementById("closeCartBtn").addEventListener("click", () => {
-      document.getElementById("cartDrawerBackdrop").classList.remove("open");
-    });
+    document.getElementById("openCartBtn").addEventListener("click", () => document.getElementById("cartDrawerBackdrop").classList.add("open"));
+    document.getElementById("closeCartBtn").addEventListener("click", () => document.getElementById("cartDrawerBackdrop").classList.remove("open"));
     document.getElementById("cartDrawerBackdrop").addEventListener("click", (e) => {
-      if (e.target.id === "cartDrawerBackdrop") {
-        e.currentTarget.classList.remove("open");
-      }
+      if (e.target.id === "cartDrawerBackdrop") e.currentTarget.classList.remove("open");
     });
 
     document.getElementById("searchInput").addEventListener("input", applyFilters);
@@ -766,18 +615,10 @@
       applyFilters();
     });
 
-    document.getElementById("prevPageBtn").addEventListener("click", () => {
-      if (currentPage > 1) {
-        currentPage--;
-        renderProducts();
-      }
-    });
+    document.getElementById("prevPageBtn").addEventListener("click", () => { if (currentPage > 1) { currentPage--; renderProducts(); } });
     document.getElementById("nextPageBtn").addEventListener("click", () => {
       const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
-      if (currentPage < totalPages) {
-        currentPage++;
-        renderProducts();
-      }
+      if (currentPage < totalPages) { currentPage++; renderProducts(); }
     });
 
     document.getElementById("clearCartBtn").addEventListener("click", () => {
@@ -788,18 +629,12 @@
 
     document.getElementById("checkoutForm").addEventListener("submit", (e) => {
       e.preventDefault();
-      if (!state.cart.length) {
-        alert("أضف منتجاً واحداً على الأقل إلى السلة (طلبي) قبل تأكيد الطلب.");
-        return;
-      }
-
+      if (!state.cart.length) { alert("أضف منتجاً واحداً على الأقل إلى السلة (طلبي) قبل تأكيد الطلب."); return; }
       const zone = document.getElementById("deliveryZone").value;
       const hours = getDeliveryHours(zone);
       const pickupRaw = document.getElementById("pickupSchedule").value;
       const pickupDate = pickupRaw ? new Date(pickupRaw) : new Date();
       const startedEpoch = isNaN(pickupDate.getTime()) ? Date.now() : pickupDate.getTime();
-      const deadlineEpoch = startedEpoch + hours * 3600 * 1000;
-
       const order = {
         id: "ORD-" + Date.now().toString().slice(-6),
         customerName: document.getElementById("customerName").value.trim(),
@@ -807,16 +642,14 @@
         deliveryZone: zone,
         customerAddress: document.getElementById("customerAddress").value.trim(),
         startedEpoch,
-        deadlineEpoch,
+        deadlineEpoch: startedEpoch + hours * 3600 * 1000,
         items: state.cart
       };
-
       state.lastOrder = order;
       saveJson(STORAGE_KEYS.lastOrder, order);
       renderActiveOrder();
     });
 
-    // Init
     restoreCheckoutForm();
     bindCheckoutPersistence();
     renderCart();
