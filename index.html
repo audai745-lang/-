@@ -44,16 +44,26 @@
     header {
       background: #ffffff;
       border-bottom: 1px solid var(--border);
-      padding: 18px 0 22px;
+      padding: 16px 0 20px;
       position: sticky;
       top: 0;
       z-index: 30;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 12px;
+      min-width: 0;
+      flex: 1 1 260px;
     }
 
     .brand-badge {
@@ -77,8 +87,62 @@
 
     .brand p {
       margin: 2px 0 0;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--muted);
+    }
+
+    /* عداد الوقت المتبقي في أعلى الشاشة بالجهة المقابلة لاسم الموقع */
+    .header-timer-wrap {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: #eef6f1;
+      border: 1.5px solid #bfd9c9;
+      color: var(--brand-dark);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      flex-shrink: 0;
+    }
+
+    .header-timer-wrap.show {
+      display: inline-flex;
+    }
+
+    .header-timer-btn {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-family: inherit;
+      font-size: inherit;
+      font-weight: inherit;
+      cursor: pointer;
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .header-timer-close {
+      border: none;
+      background: rgba(21, 66, 44, 0.12);
+      color: var(--brand-dark);
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 0.72rem;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    .header-timer-close:hover {
+      background: var(--brand);
+      color: #ffffff;
     }
 
     .controls {
@@ -316,6 +380,34 @@
       display: block;
     }
 
+    /* إشعار تأكيد إرسال الطلب */
+    .toast-notice {
+      position: fixed;
+      top: 84px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      background: #eef6f1;
+      color: var(--brand-dark);
+      border: 1.5px solid var(--brand);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      box-shadow: 0 10px 26px rgba(21, 66, 44, 0.18);
+      z-index: 80;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+      max-width: calc(100vw - 28px);
+      text-align: center;
+    }
+
+    .toast-notice.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
     .cart-bar {
       position: fixed;
       bottom: 0;
@@ -345,21 +437,6 @@
       font-size: 0.78rem;
       color: var(--muted);
     }
-
-    .cart-timer-pill {
-      display: none;
-      margin-top: 4px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--brand-dark);
-      background: #eef6f1;
-      border: 1px solid #cce2d5;
-      border-radius: 999px;
-      padding: 2px 9px;
-      width: fit-content;
-    }
-
-    .cart-timer-pill.show { display: inline-block; }
 
     .open-cart-btn {
       background: var(--whatsapp);
@@ -444,6 +521,50 @@
     }
 
     .active-order-box.show { display: block; }
+
+    .post-order-actions {
+      margin-top: 10px;
+      display: none;
+      gap: 8px;
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .post-order-actions.show {
+      display: grid;
+    }
+
+    .clear-cart-finish-btn {
+      border: 1.5px solid var(--brand);
+      background: var(--brand);
+      color: #ffffff;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .clear-cart-finish-btn:hover {
+      background: var(--brand-dark);
+      border-color: var(--brand-dark);
+    }
+
+    .dismiss-order-btn {
+      border: 1.5px solid #bfd9c9;
+      background: #ffffff;
+      color: var(--brand-dark);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .dismiss-order-btn:hover {
+      background: #eef6f1;
+    }
 
     .close-btn {
       border: none;
@@ -566,11 +687,20 @@
 <body>
   <header>
     <div class="container">
-      <div class="brand">
-        <div class="brand-badge">🌿</div>
-        <div>
-          <h1>طلبك عندك</h1>
-          <p>بهارات طازجة · أعشاب طبيعية · زيوت معصورة · توصيل سريع داخل السلط وخارجها</p>
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-badge">🌿</div>
+          <div>
+            <h1>طلبك عندك</h1>
+            <p>بهارات طازجة · أعشاب طبيعية · زيوت معصورة · توصيل سريع داخل السلط وخارجها</p>
+          </div>
+        </div>
+
+        <div id="headerTimerWrap" class="header-timer-wrap" aria-live="polite">
+          <button id="headerTimerBtn" class="header-timer-btn" type="button" title="عرض تفاصيل الطلب النشط">
+            <span id="headerTimerText">الطلب النشط · 00:00:00</span>
+          </button>
+          <button id="headerTimerCloseBtn" class="header-timer-close" type="button" aria-label="إغلاق عداد الطلب" title="إغلاق العداد">✕</button>
         </div>
       </div>
 
@@ -580,6 +710,8 @@
       </section>
     </div>
   </header>
+
+  <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
 
   <main class="container">
     <section id="catalogGrid" class="grid"></section>
@@ -598,7 +730,6 @@
       <div class="cart-summary">
         <strong id="barTotal">عدد الأصناف: 0 · السعر الكلي: 0.00 د.أ</strong>
         <span>اضغط لعرض القائمة وإرسال الطلب عبر واتساب</span>
-        <div id="cartTimerPill" class="cart-timer-pill"></div>
       </div>
       <button id="openCartBtn" class="open-cart-btn" type="button">عرض طلبي</button>
     </div>
@@ -681,6 +812,11 @@
       </div>
 
       <div id="activeOrderBox" class="active-order-box"></div>
+
+      <div id="postOrderActions" class="post-order-actions">
+        <button id="clearCartFinishBtn" class="clear-cart-finish-btn" type="button">إفراغ السلة وإغلاق</button>
+        <button id="dismissOrderBtn" class="dismiss-order-btn" type="button">إغلاق إشعار الطلب</button>
+      </div>
     </div>
   </div>
 
@@ -708,6 +844,9 @@
       function writeStorage(key, val) {
         try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
       }
+      function removeStorage(key) {
+        try { localStorage.removeItem(key); } catch (_) {}
+      }
 
       const savedForm = readStorage(KEYS.form, {});
       let CATALOG = FALLBACK_CATALOG.slice();
@@ -725,6 +864,25 @@
       const gpsInput = document.getElementById("gpsAddress");
       const detectGpsBtn = document.getElementById("detectGpsBtn");
       const formErrorEl = document.getElementById("formError");
+      const toastEl = document.getElementById("toastNotice");
+      const headerTimerWrap = document.getElementById("headerTimerWrap");
+      const headerTimerText = document.getElementById("headerTimerText");
+      const headerTimerBtn = document.getElementById("headerTimerBtn");
+      const headerTimerCloseBtn = document.getElementById("headerTimerCloseBtn");
+      const postOrderActions = document.getElementById("postOrderActions");
+      const clearCartFinishBtn = document.getElementById("clearCartFinishBtn");
+      const dismissOrderBtn = document.getElementById("dismissOrderBtn");
+      let toastTimeout = null;
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 4200);
+      }
 
       function updateScrollTopVisibility() {
         if (!scrollTopBtn || !gridEl) return;
@@ -843,17 +1001,33 @@
         return [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map(n => String(n).padStart(2, "0")).join(":");
       }
 
+      function dismissActiveOrder() {
+        state.activeOrder = null;
+        removeStorage(KEYS.order);
+        renderTimer();
+      }
+
+      function clearCartAndCloseModal() {
+        state.cart = [];
+        writeStorage(KEYS.cart, state.cart);
+        renderBar();
+        renderCartModal();
+        document.getElementById("cartModal").classList.remove("open");
+        showToast("تم إرسال الطلب بنجاح · شكراً لطلبك من متجرنا");
+      }
+
       function renderTimer() {
-        const pill = document.getElementById("cartTimerPill");
         const box = document.getElementById("activeOrderBox");
         const o = state.activeOrder;
         if (!o || !o.deadlineEpoch) {
-          if (pill) pill.classList.remove("show");
+          if (headerTimerWrap) headerTimerWrap.classList.remove("show");
           if (box) box.classList.remove("show");
+          if (postOrderActions) postOrderActions.classList.remove("show");
           return;
         }
         const left = fmtLeft(o.deadlineEpoch - Date.now());
-        if (pill) { pill.textContent = "طلب " + o.id + " · متبقي: " + left; pill.classList.add("show"); }
+        if (headerTimerText) headerTimerText.textContent = "طلب " + o.id + " · متبقي: " + left;
+        if (headerTimerWrap) headerTimerWrap.classList.add("show");
         if (box) {
           box.innerHTML =
             "<strong>الطلب النشط: " + o.id + "</strong><br/>" +
@@ -863,6 +1037,7 @@
             "<strong>المتبقي: " + left + "</strong>";
           box.classList.add("show");
         }
+        if (postOrderActions) postOrderActions.classList.add("show");
       }
 
       function renderBar() {
@@ -1003,6 +1178,21 @@
         );
       });
 
+      headerTimerBtn?.addEventListener("click", () => {
+        clearFormErrors();
+        renderCartModal();
+        document.getElementById("cartModal").classList.add("open");
+      });
+      headerTimerCloseBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        dismissActiveOrder();
+      });
+      clearCartFinishBtn?.addEventListener("click", clearCartAndCloseModal);
+      dismissOrderBtn?.addEventListener("click", () => {
+        dismissActiveOrder();
+        document.getElementById("cartModal").classList.remove("open");
+      });
+
       document.getElementById("searchInput").oninput = e => { state.search = e.target.value; renderCatalog(); };
       document.getElementById("openCartBtn").onclick = () => { clearFormErrors(); renderCartModal(); document.getElementById("cartModal").classList.add("open"); };
       document.getElementById("closeCartBtn").onclick = () => document.getElementById("cartModal").classList.remove("open");
@@ -1019,7 +1209,6 @@
         const addrEl = document.getElementById("deliveryAddress");
         const phoneEl = document.getElementById("recipientPhone");
         const timeEl = document.getElementById("deliveryTime");
-        const zoneEl = document.getElementById("deliveryZone");
 
         const name = nameEl.value.trim();
         const gps = gpsInput ? gpsInput.value.trim() : "";
@@ -1064,6 +1253,13 @@
         if (notes) lines.push("ملاحظات: " + notes);
 
         window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+
+        state.cart = [];
+        writeStorage(KEYS.cart, state.cart);
+        renderBar();
+        renderCartModal();
+        document.getElementById("cartModal").classList.remove("open");
+        showToast("تم إرسال الطلب بنجاح · شكراً لطلبك من متجرنا");
       };
 
       initPacks();
