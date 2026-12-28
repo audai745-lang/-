@@ -482,6 +482,20 @@
       font-weight: 700;
     }
 
+    .gps-zone-badge {
+      margin-top: 6px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      background: #eef6f1;
+      border: 1px solid #bfd9c9;
+      color: var(--brand-dark);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .gps-zone-badge.show { display: block; }
+
     .order-success-box {
       margin-top: 12px;
       padding: 13px;
@@ -655,19 +669,6 @@
       cursor: wait;
     }
 
-    .gps-status {
-      margin-top: 6px;
-      padding: 7px 10px;
-      border-radius: 9px;
-      background: #eef6f1;
-      border: 1px solid #cce2d5;
-      color: var(--brand-dark);
-      font-size: 0.8rem;
-      font-weight: 700;
-      display: none;
-    }
-    .gps-status.show { display: block; }
-
     .payment-options, .modal-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -818,21 +819,21 @@
       </div>
 
       <div class="field">
-        <label for="deliveryZone">منطقة التوصيل وتكلفتها <span class="req">*</span></label>
+        <label for="deliveryZone">منطقة التوصيل <span class="req">*</span></label>
         <select id="deliveryZone" required>
-          <option value="1.50" data-hours="3" data-scope="قصبة السلط" data-label="السلط — قصبة السلط">السلط — قصبة السلط (1.50 د.أ · 3 ساعات بعد الطلب من 7 صباحاً لغاية 7 مساءً)</option>
-          <option value="2.00" data-hours="4" data-scope="الضواحي" data-label="السلط — الضواحي">السلط — الضواحي (2.00 د.أ · 4 ساعات بعد الطلب من 7 صباحاً لغاية 7 مساءً)</option>
-          <option value="3.00" data-hours="48" data-scope="باقي المحافظات" data-label="باقي المحافظات">باقي المحافظات (3.00 د.أ · 48 ساعة بعد الطلب من 7 صباحاً لغاية 7 مساءً)</option>
+          <option value="1.50" data-hours="3" data-scope="قصبة السلط" data-label="قصبة السلط">قصبة السلط</option>
+          <option value="2.00" data-hours="4" data-scope="ضواحي السلط" data-label="ضواحي السلط">ضواحي السلط</option>
+          <option value="3.00" data-hours="48" data-scope="باقي المحافظات" data-label="باقي المحافظات">باقي المحافظات</option>
         </select>
+        <div id="gpsZoneBadge" class="gps-zone-badge"></div>
       </div>
 
       <div class="field">
-        <label for="gpsAddress">عنوان GPS صحيح (يُحدِّد منطقة وسعر التوصيل تلقائياً)</label>
+        <label for="gpsAddress">عنوان GPS صحيح (لتحديد سعر التوصيل تلقائياً)</label>
         <div class="gps-row">
           <input id="gpsAddress" type="url" placeholder="https://maps.google.com/?q=..." />
           <button id="detectGpsBtn" class="gps-btn" type="button">موقعي GPS</button>
         </div>
-        <div id="gpsStatusBox" class="gps-status" role="status"></div>
       </div>
 
       <div class="field">
@@ -917,6 +918,11 @@
       };
       const FALLBACK_IMG = "https://placehold.co/400x300/eef6f1/15422c?text=Talabak+Andak";
 
+      /* مركز قصبة السلط ونطاقات حساب سعر التوصيل تلقائياً من إحداثيات GPS */
+      const SALT_CENTER = { lat: 32.0392, lng: 35.7272 };
+      const SALT_QASABA_RADIUS_KM = 4.5;
+      const SALT_SUBURBS_RADIUS_KM = 11.0;
+
       const FALLBACK_CATALOG = [
         { id: "cumin", name: "كمون حب / مطحون", category: "بهارات", image: FALLBACK_IMG, desc: "نكهة عطرية قوية ومناسب للطبخ والخلطات.", packs: [{ label: "100 غ", price: 0.85 }, { label: "250 غ", price: 1.95 }] },
         { id: "zaatar", name: "زعتر بلدي بالسمسم", category: "خلطات وأعشاب", image: FALLBACK_IMG, desc: "خلطة يومية للفطور مع زيت الزيتون.", packs: [{ label: "250 غ", price: 1.50 }, { label: "500 غ", price: 2.85 }] },
@@ -947,126 +953,9 @@
       const scrollTopBtn = document.getElementById("scrollTopBtn");
       const gpsInput = document.getElementById("gpsAddress");
       const detectGpsBtn = document.getElementById("detectGpsBtn");
+      const gpsZoneBadge = document.getElementById("gpsZoneBadge");
+      const zoneSelect = document.getElementById("deliveryZone");
       const formErrorEl = document.getElementById("formError");
-      const gpsStatusBox = document.getElementById("gpsStatusBox");
-      const deliveryZoneSel = document.getElementById("deliveryZone");
-
-      // إحداثيات مركز قصبة السلط ونطاقاتها التقريبية (كم)
-      const SALT_CENTER = { lat: 32.0392, lng: 35.7272 };
-      const QASABA_RADIUS_KM = 3.2;
-      const SUBURBS_RADIUS_KM = 11.5;
-
-      function haversineKm(lat1, lon1, lat2, lon2) {
-        const R = 6371;
-        const toRad = d => (d * Math.PI) / 180;
-        const dLat = toRad(lat2 - lat1);
-        const dLon = toRad(lon2 - lon1);
-        const a =
-          Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-          Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
-          Math.sin(dLon / 2) * Math.sin(dLon / 2);
-        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      }
-
-      function extractCoordsFromUrl(rawUrl) {
-        if (!rawUrl) return null;
-        try {
-          const u = new URL(rawUrl.trim());
-          // ?q=lat,lng or ?query=lat,lng or ?ll=lat,lng
-          for (const key of ["q", "query", "ll", "center"]) {
-            const v = u.searchParams.get(key);
-            if (v) {
-              const m = v.match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
-              if (m) return { lat: parseFloat(m[1]), lng: parseFloat(m[2]) };
-            }
-          }
-          // /@lat,lng
-          const atMatch = u.href.match(/@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/);
-          if (atMatch) return { lat: parseFloat(atMatch[1]), lng: parseFloat(atMatch[2]) };
-          // !3dlat!4dlng
-          const dMatch = u.href.match(/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/);
-          if (dMatch) return { lat: parseFloat(dMatch[1]), lng: parseFloat(dMatch[2]) };
-        } catch (_) {}
-        const plainMatch = rawUrl.trim().match(/(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)/);
-        if (plainMatch) return { lat: parseFloat(plainMatch[1]), lng: parseFloat(plainMatch[2]) };
-        return null;
-      }
-
-      function classifyZoneByCoords(lat, lng, addressText) {
-        const txt = (addressText || "").toLowerCase();
-        const distSalt = haversineKm(SALT_CENTER.lat, SALT_CENTER.lng, lat, lng);
-
-        // التحقق النصي من العكس الجغرافي إن توفر
-        if (txt.includes("salt") || txt.includes("السلط")) {
-          if (
-            txt.includes("fuheis") || txt.includes("الفحيص") ||
-            txt.includes("mahis") || txt.includes("ماحص") ||
-            txt.includes("ira") || txt.includes("عيرة") ||
-            txt.includes("yarga") || txt.includes("يرقا") ||
-            txt.includes("zay") || txt.includes("زي") ||
-            txt.includes("al-arida") || txt.includes("العارضة") ||
-            txt.includes("um jozeh") || txt.includes("أم جوزة") ||
-            txt.includes("safa") || txt.includes("الصافح") ||
-            distSalt > QASABA_RADIUS_KM
-          ) {
-            return { value: "2.00", reason: "ضواحي السلط (" + distSalt.toFixed(1) + " كم عن المركز)" };
-          }
-          return { value: "1.50", reason: "قصبة السلط (" + distSalt.toFixed(1) + " كم عن المركز)" };
-        }
-
-        if (distSalt <= QASABA_RADIUS_KM) {
-          return { value: "1.50", reason: "قصبة السلط (" + distSalt.toFixed(1) + " كم عن المركز)" };
-        }
-        if (distSalt <= SUBURBS_RADIUS_KM) {
-          return { value: "2.00", reason: "ضواحي السلط (" + distSalt.toFixed(1) + " كم عن المركز)" };
-        }
-        return { value: "3.00", reason: "باقي المحافظات (" + distSalt.toFixed(1) + " كم عن السلط)" };
-      }
-
-      function setGpsStatus(msg) {
-        if (!gpsStatusBox) return;
-        gpsStatusBox.textContent = msg;
-        gpsStatusBox.classList.add("show");
-      }
-
-      function applyZoneFromCoords(lat, lng, addressText) {
-        const res = classifyZoneByCoords(lat, lng, addressText);
-        if (deliveryZoneSel) {
-          deliveryZoneSel.value = res.value;
-          saveForm();
-          renderCartModal();
-        }
-        setGpsStatus("تم تحديد المنطقة تلقائياً من GPS: " + res.reason + " · سعر التوصيل: " + res.value + " د.أ");
-      }
-
-      async function reverseGeocodeAndApplyZone(lat, lng) {
-        let addrLabel = "";
-        try {
-          const resp = await fetch(
-            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lng)}&accept-language=ar`,
-            { headers: { "Accept": "application/json" } }
-          );
-          if (resp.ok) {
-            const data = await resp.json();
-            addrLabel = data.display_name || "";
-            const addrEl = document.getElementById("deliveryAddress");
-            if (addrEl && !addrEl.value.trim() && addrLabel) {
-              addrEl.value = addrLabel;
-            }
-          }
-        } catch (_) {}
-        applyZoneFromCoords(lat, lng, addrLabel);
-      }
-
-      async function detectZoneFromGpsUrl(rawUrl) {
-        const coords = extractCoordsFromUrl(rawUrl);
-        if (!coords) {
-          if (gpsStatusBox) gpsStatusBox.classList.remove("show");
-          return;
-        }
-        setGpsStatus("جاري مطابقة الإحداثيات مع الخريطة...");
-        await reverseGeocodeAndApplyZone(coords.lat, coords.lng);
-      }
       const orderSuccessBox = document.getElementById("orderSuccessBox");
       const toastEl = document.getElementById("toast");
 
@@ -1077,6 +966,54 @@
         toastEl.classList.add("show");
         clearTimeout(toastTimer);
         toastTimer = setTimeout(() => toastEl.classList.remove("show"), 3200);
+      }
+
+      /* حساب المسافة بالكيلومتر (Haversine) وتحديث منطقة التوصيل وسعرها تلقائياً من GPS */
+      function haversineKm(lat1, lon1, lat2, lon2) {
+        const R = 6371;
+        const toRad = d => (d * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+                  Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+                  Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function parseCoordsFromUrl(url) {
+        if (!url) return null;
+        const match = String(url).match(/(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)/);
+        if (!match) return null;
+        const lat = parseFloat(match[1]);
+        const lng = parseFloat(match[2]);
+        if (Number.isNaN(lat) || Number.isNaN(lng)) return null;
+        return { lat, lng };
+      }
+
+      function applyDeliveryZoneByCoords(lat, lng, showBadge) {
+        const dist = haversineKm(SALT_CENTER.lat, SALT_CENTER.lng, lat, lng);
+        let value = "3.00";
+        let label = "باقي المحافظات";
+        if (dist <= SALT_QASABA_RADIUS_KM) {
+          value = "1.50";
+          label = "قصبة السلط";
+        } else if (dist <= SALT_SUBURBS_RADIUS_KM) {
+          value = "2.00";
+          label = "ضواحي السلط";
+        }
+        if (zoneSelect) {
+          zoneSelect.value = value;
+        }
+        if (gpsZoneBadge && showBadge) {
+          gpsZoneBadge.textContent = "تم تحديد المنطقة عبر GPS: " + label + " — سعر التوصيل: " + value + " د.أ";
+          gpsZoneBadge.classList.add("show");
+        }
+        saveForm();
+        renderBar();
+        if (document.getElementById("cartModal").classList.contains("open")) {
+          renderCartModal();
+        }
+        return { value, label, dist };
       }
 
       function pruneExpiredOrders() {
@@ -1183,9 +1120,8 @@
       }
 
       function getZoneInfo() {
-        const sel = document.getElementById("deliveryZone");
-        const opt = sel && sel.options[sel.selectedIndex];
-        const fee = Number(sel ? sel.value : 0);
+        const opt = zoneSelect && zoneSelect.options[zoneSelect.selectedIndex];
+        const fee = Number(zoneSelect ? zoneSelect.value : 0);
         const hours = Number((opt && opt.dataset && opt.dataset.hours) || 3);
         const scope = (opt && opt.dataset && opt.dataset.scope) || "قصبة السلط";
         const label = (opt && opt.dataset && opt.dataset.label) || scope;
@@ -1376,10 +1312,10 @@
       function renderCartModal() {
         renderBar();
         renderOrdersUI();
-        const { hours, scope } = getZoneInfo();
+        const { fee, hours, scope } = getZoneInfo();
         const start = Date.now();
         document.getElementById("slaPreviewBox").textContent =
-          "مدة التوصيل (" + scope + "): خلال " + hours + " ساعة بعد الطلب — المتوقع: " + new Date(start + hours * 3600000).toLocaleString("ar-JO");
+          "التوصيل إلى " + scope + " (" + fee.toFixed(2) + " د.أ): خلال " + hours + " ساعة بعد الطلب — المتوقع: " + new Date(start + hours * 3600000).toLocaleString("ar-JO");
         const box = document.getElementById("cartItems");
         if (!state.cart.length) { box.innerHTML = '<p style="text-align:center;color:#5c6760;">السلة فارغة.</p>'; return; }
         const { subtotal, delivery, total } = getTotals();
@@ -1388,7 +1324,7 @@
             '<div class="cart-item"><div><strong>' + c.name + '</strong><div style="font-size:0.84rem;color:#5c6760;">' + c.packLabel + ' · ' + (c.price * c.qty).toFixed(2) + ' د.أ</div></div><div class="qty-controls"><button type="button" class="qty-btn" data-k="' + c.key + '" data-d="-1">-</button><span>' + c.qty + '</span><button type="button" class="qty-btn" data-k="' + c.key + '" data-d="1">+</button></div></div>'
           ).join("") +
           '<div style="margin-top:10px;display:flex;justify-content:space-between;"><span>المجموع</span><span>' + subtotal.toFixed(2) + ' د.أ</span></div>' +
-          '<div style="display:flex;justify-content:space-between;"><span>التوصيل</span><span>' + delivery.toFixed(2) + ' د.أ</span></div>' +
+          '<div style="display:flex;justify-content:space-between;"><span>التوصيل (' + scope + ')</span><span>' + delivery.toFixed(2) + ' د.أ</span></div>' +
           '<div style="font-weight:800;display:flex;justify-content:space-between;"><span>الإجمالي</span><span>' + total.toFixed(2) + ' د.أ</span></div>';
         box.querySelectorAll(".qty-btn").forEach(b => b.onclick = () => {
           const idx = state.cart.findIndex(x => x.key === b.dataset.k);
@@ -1403,7 +1339,7 @@
       function saveForm() {
         writeStorage(KEYS.form, {
           customerName: document.getElementById("customerName").value,
-          deliveryZoneValue: document.getElementById("deliveryZone").value,
+          deliveryZoneValue: zoneSelect ? zoneSelect.value : "1.50",
           gpsAddress: gpsInput ? gpsInput.value : "",
           deliveryAddress: document.getElementById("deliveryAddress").value,
           recipientPhone: document.getElementById("recipientPhone").value,
@@ -1419,21 +1355,31 @@
         if (savedForm[id]) el.value = savedForm[id];
         el.addEventListener("input", () => {
           el.classList.remove("invalid");
+          if (id === "gpsAddress") {
+            const coords = parseCoordsFromUrl(el.value.trim());
+            if (coords) applyDeliveryZoneByCoords(coords.lat, coords.lng, true);
+          }
           saveForm();
-          if (id === "gpsAddress") detectZoneFromGpsUrl(el.value);
         });
         el.addEventListener("change", () => {
           el.classList.remove("invalid");
+          if (id === "gpsAddress") {
+            const coords = parseCoordsFromUrl(el.value.trim());
+            if (coords) applyDeliveryZoneByCoords(coords.lat, coords.lng, true);
+          }
           saveForm();
           if (id === "deliveryZone") renderCartModal();
-          if (id === "gpsAddress") detectZoneFromGpsUrl(el.value);
         });
       });
-      if (savedForm.deliveryZoneValue) {
-        const zoneEl = document.getElementById("deliveryZone");
-        if (Array.from(zoneEl.options).some(o => o.value === savedForm.deliveryZoneValue)) {
-          zoneEl.value = savedForm.deliveryZoneValue;
+
+      if (savedForm.deliveryZoneValue && zoneSelect) {
+        if (Array.from(zoneSelect.options).some(o => o.value === savedForm.deliveryZoneValue)) {
+          zoneSelect.value = savedForm.deliveryZoneValue;
         }
+      }
+      if (savedForm.gpsAddress) {
+        const coords = parseCoordsFromUrl(savedForm.gpsAddress);
+        if (coords) applyDeliveryZoneByCoords(coords.lat, coords.lng, true);
       }
 
       document.querySelectorAll(".pay-btn").forEach(b => {
@@ -1456,13 +1402,13 @@
         detectGpsBtn.textContent = "جاري التحديد...";
 
         navigator.geolocation.getCurrentPosition(
-          async (pos) => {
+          (pos) => {
             const { latitude, longitude } = pos.coords;
             if (gpsInput) {
               gpsInput.value = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
-              saveForm();
             }
-            await reverseGeocodeAndApplyZone(latitude, longitude);
+            const res = applyDeliveryZoneByCoords(latitude, longitude, true);
+            showToast("تم تحديد " + res.label + " (" + res.value + " د.أ)");
             detectGpsBtn.disabled = false;
             detectGpsBtn.textContent = "موقعي GPS";
           },
@@ -1480,7 +1426,6 @@
         clearFormErrors();
         if (orderSuccessBox) orderSuccessBox.classList.remove("show");
         renderCartModal();
-        if (gpsInput && gpsInput.value.trim()) detectZoneFromGpsUrl(gpsInput.value.trim());
         document.getElementById("cartModal").classList.add("open");
       };
       document.getElementById("closeCartBtn").onclick = () => document.getElementById("cartModal").classList.remove("open");
@@ -1528,8 +1473,7 @@
         const notes = document.getElementById("orderNotes").value.trim();
 
         if (!name) return showFormError("يرجى إدخال الاسم.", nameEl);
-        if (!gps) return showFormError("يرجى تحديد موقع GPS أو لصق رابط خرائط جوجل لتحديد سعر التوصيل.", gpsInput);
-        if (!isValidGpsUrl(gps)) return showFormError("يرجى إدخال رابط خرائط جوجل صحيح.", gpsInput);
+        if (gps && !isValidGpsUrl(gps)) return showFormError("يرجى إدخال رابط خرائط صحيح أو تركه فارغاً.", gpsInput);
         if (!addr) return showFormError("يرجى إدخال العنوان التفصيلي.", addrEl);
         if (!cleanPhone) return showFormError("يرجى إدخال رقم مستلم أردني فعّال (مثال: 0791234567).", phoneEl);
         if (!dTime) return showFormError("يرجى اختيار فترة التسليم المفضلة.", timeEl);
@@ -1579,7 +1523,6 @@
 
         window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
 
-        // إفراغ السلة تلقائياً بعد الإرسال مع إشعار شكر واضح للمستخدم
         clearCart(true);
         renderOrdersUI();
         if (orderSuccessBox) {
