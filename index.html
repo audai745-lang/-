@@ -1384,7 +1384,7 @@
         const notes = document.getElementById("orderNotes").value.trim();
 
         if (!name) return showFormError("يرجى إدخال الاسم.", nameEl);
-        if (!gps || !isValidGpsUrl(gps)) return showFormError("يرجى تحديد موقع GPS أو إدخال رابط خرائط صحيح.", gpsInput);
+        if (!gps || !isValidGpsUrl(gps)) return showFormError("يرجى إدخال أو تحديد عنوان GPS صحيح.", gpsInput);
         if (!addr) return showFormError("يرجى إدخال العنوان التفصيلي.", addrEl);
         if (!cleanPhone) return showFormError("يرجى إدخال رقم مستلم أردني فعّال (مثال: 0791234567).", phoneEl);
         if (!dTime) return showFormError("يرجى اختيار فترة التسليم المفضلة.", timeEl);
