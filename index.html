@@ -32,7 +32,7 @@
       background: var(--bg);
       color: var(--ink);
       line-height: 1.55;
-      padding-bottom: 118px;
+      padding-bottom: 128px;
     }
 
     .container {
@@ -282,7 +282,7 @@
     .scroll-top-btn {
       position: fixed;
       left: 16px;
-      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      bottom: calc(92px + env(safe-area-inset-bottom, 0px));
       width: 42px;
       height: 42px;
       border-radius: 50%;
@@ -348,6 +348,21 @@
       color: var(--muted);
     }
 
+    .cart-timer-pill {
+      display: none;
+      margin-top: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--brand-dark);
+      background: #eef6f1;
+      border: 1px solid #cce2d5;
+      border-radius: 999px;
+      padding: 2px 9px;
+      width: fit-content;
+    }
+
+    .cart-timer-pill.show { display: inline-block; }
+
     .open-cart-btn {
       background: var(--whatsapp);
       color: #ffffff;
@@ -407,6 +422,30 @@
       font-size: 0.9rem;
       font-weight: 700;
     }
+
+    .sla-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: #fff9ee;
+      border: 1px solid #ebd2a4;
+      color: #8a520c;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    .active-order-box {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 12px;
+      background: #eef6f1;
+      border: 1px solid #bfd9c9;
+      color: var(--brand-dark);
+      font-size: 0.86rem;
+      display: none;
+    }
+
+    .active-order-box.show { display: block; }
 
     .close-btn {
       border: none;
@@ -579,7 +618,7 @@
         <div class="brand-badge">🌿</div>
         <div>
           <h1>طلبك عندك</h1>
-          <p>بهارات طازجة · أعشاب طبيعية · زيوت معصورة · توصيل داخل السلط</p>
+          <p>بهارات طازجة · أعشاب طبيعية · زيوت معصورة · 12 ساعة داخل السلط · 48 ساعة خارج السلط</p>
         </div>
       </div>
 
@@ -594,7 +633,7 @@
     <section id="catalogGrid" class="grid"></section>
 
     <p class="note">
-      الأسعار إرشادية بالدينار الأردني (د.أ)، ويتم تأكيد التوفر والتوصيل النهائي عبر واتساب.
+      الأسعار إرشادية بالدينار الأردني (د.أ)، ويتم تأكيد التوفر والتوصيل النهائي عبر واتساب (خلال 12 ساعة داخل السلط، وخلال 48 ساعة خارج السلط).
     </p>
   </main>
 
@@ -610,6 +649,7 @@
       <div class="cart-summary">
         <strong id="barTotal">عدد الأصناف: 0 · السعر الكلي: 0.00 د.أ</strong>
         <span>اضغط لعرض القائمة وإرسال الطلب عبر واتساب</span>
+        <div id="cartTimerPill" class="cart-timer-pill"></div>
       </div>
       <button id="openCartBtn" class="open-cart-btn" type="button">عرض طلبي</button>
     </div>
@@ -637,8 +677,9 @@
       <div class="field">
         <label for="deliveryZone">منطقة التوصيل وتكلفتها <span class="req">*</span></label>
         <select id="deliveryZone" required>
-          <option value="1.50" data-label="السلط — داخل المدينة">السلط — داخل المدينة (1.50 د.أ)</option>
-          <option value="2.50" data-label="السلط — الأطراف">السلط — الأطراف (2.50 د.أ)</option>
+          <option value="1.50" data-hours="12" data-scope="داخل السلط" data-label="السلط — داخل المدينة">السلط — داخل المدينة (1.50 د.أ · خلال 12 ساعة)</option>
+          <option value="2.50" data-hours="12" data-scope="داخل السلط" data-label="السلط — الأطراف">السلط — الأطراف (2.50 د.أ · خلال 12 ساعة)</option>
+          <option value="4.50" data-hours="48" data-scope="خارج السلط" data-label="خارج السلط">خارج السلط (4.50 د.أ · خلال 48 ساعة)</option>
         </select>
       </div>
 
@@ -661,6 +702,11 @@
       </div>
 
       <div class="field">
+        <label for="pickupDateTime">تحديد موعد الاستلام / بدء العد (اختياري)</label>
+        <input id="pickupDateTime" type="datetime-local" />
+      </div>
+
+      <div class="field">
         <label for="deliveryTime">موعد التسليم المفضل <span class="req">*</span></label>
         <select id="deliveryTime" required>
           <option value="">اختر موعد التسليم</option>
@@ -670,6 +716,8 @@
           <option value="حسب الاتفاق على واتساب">حسب الاتفاق على واتساب</option>
         </select>
       </div>
+
+      <div id="slaPreviewBox" class="sla-box"></div>
 
       <div class="field">
         <label>طريقة الدفع <span class="req">*</span></label>
@@ -687,9 +735,11 @@
       <div id="formError" class="form-error" role="alert"></div>
 
       <div class="modal-actions">
-        <button id="sendWaBtn" class="send-wa-btn" type="button">إرسال عبر واتساب</button>
+        <button id="sendWaBtn" class="send-wa-btn" type="button">إرسال عبر واتساب وبدء العد</button>
         <button id="backToMainBtn" class="back-home-btn" type="button">القائمة الرئيسية</button>
       </div>
+
+      <div id="activeOrderBox" class="active-order-box"></div>
     </div>
   </div>
 
@@ -697,6 +747,26 @@
     (function () {
       const WHATSAPP_NUMBER = "962786645862";
       const PRODUCTS_URL = "./products.json";
+      const STORAGE_KEYS = {
+        cart: "talabak_andak_cart_v1",
+        form: "talabak_andak_form_v1",
+        order: "talabak_andak_order_v1"
+      };
+
+      function readStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function writeStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (_) {}
+      }
 
       function svgPlaceholder(label, bg) {
         const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
@@ -720,28 +790,45 @@
       ];
 
       let CATALOG = FALLBACK_CATALOG.slice();
+      const savedForm = readStorage(STORAGE_KEYS.form, {});
 
       const state = {
         category: "الكل",
         search: "",
         selectedPack: {},
-        cart: [],
-        paymentMethod: "الدفع نقداً عند الاستلام"
+        cart: Array.isArray(readStorage(STORAGE_KEYS.cart, [])) ? readStorage(STORAGE_KEYS.cart, []) : [],
+        paymentMethod: savedForm.paymentMethod || "الدفع نقداً عند الاستلام",
+        activeOrder: readStorage(STORAGE_KEYS.order, null)
       };
+
+      function persistCart() { writeStorage(STORAGE_KEYS.cart, state.cart); }
+
+      function persistForm() {
+        writeStorage(STORAGE_KEYS.form, {
+          customerName: nameInput?.value || "",
+          deliveryZoneValue: deliveryZoneEl?.value || "1.50",
+          gpsAddress: gpsInput?.value || "",
+          deliveryAddress: deliveryAddressEl?.value || "",
+          recipientPhone: phoneInput?.value || "",
+          pickupDateTime: pickupDateTimeEl?.value || "",
+          deliveryTime: deliveryTimeEl?.value || "",
+          orderNotes: orderNotesEl?.value || "",
+          paymentMethod: state.paymentMethod
+        });
+      }
 
       function initSelectedPacks() {
         CATALOG.forEach((item, index) => {
           if (!item.id) item.id = "item-" + index;
-          if (typeof state.selectedPack[item.id] !== "number") {
-            state.selectedPack[item.id] = 0;
-          }
+          if (typeof state.selectedPack[item.id] !== "number") state.selectedPack[item.id] = 0;
         });
       }
 
       function normalizeCatalogData(data) {
-        if (!Array.isArray(data) || !data.length) return null;
+        const list = Array.isArray(data) ? data : (Array.isArray(data?.products) ? data.products : null);
+        if (!list || !list.length) return null;
         const fallbackImg = svgPlaceholder("🌿", "#f3f6f4");
-        return data
+        return list
           .filter((item) => item && item.name && Array.isArray(item.packs) && item.packs.length)
           .map((item, idx) => ({
             id: String(item.id || ("prod-" + idx)),
@@ -760,6 +847,7 @@
       const gridEl = document.getElementById("catalogGrid");
       const searchInput = document.getElementById("searchInput");
       const barTotalEl = document.getElementById("barTotal");
+      const cartTimerPillEl = document.getElementById("cartTimerPill");
       const modalCountEl = document.getElementById("modalCount");
       const modalGrandTotalEl = document.getElementById("modalGrandTotal");
       const cartModal = document.getElementById("cartModal");
@@ -770,12 +858,34 @@
       const detectGpsBtn = document.getElementById("detectGpsBtn");
       const deliveryAddressEl = document.getElementById("deliveryAddress");
       const phoneInput = document.getElementById("recipientPhone");
+      const pickupDateTimeEl = document.getElementById("pickupDateTime");
       const deliveryTimeEl = document.getElementById("deliveryTime");
       const orderNotesEl = document.getElementById("orderNotes");
+      const slaPreviewBoxEl = document.getElementById("slaPreviewBox");
+      const activeOrderBoxEl = document.getElementById("activeOrderBox");
       const formErrorEl = document.getElementById("formError");
       const scrollTopBtn = document.getElementById("scrollTopBtn");
       const backToMainBtn = document.getElementById("backToMainBtn");
       const payBtns = Array.from(document.querySelectorAll(".pay-btn"));
+
+      function restoreSavedForm() {
+        if (!savedForm || typeof savedForm !== "object") return;
+        if (nameInput && savedForm.customerName) nameInput.value = savedForm.customerName;
+        if (deliveryZoneEl && savedForm.deliveryZoneValue) {
+          const exists = Array.from(deliveryZoneEl.options).some((o) => o.value === savedForm.deliveryZoneValue);
+          if (exists) deliveryZoneEl.value = savedForm.deliveryZoneValue;
+        }
+        if (gpsInput && savedForm.gpsAddress) gpsInput.value = savedForm.gpsAddress;
+        if (deliveryAddressEl && savedForm.deliveryAddress) deliveryAddressEl.value = savedForm.deliveryAddress;
+        if (phoneInput && savedForm.recipientPhone) phoneInput.value = savedForm.recipientPhone;
+        if (pickupDateTimeEl && savedForm.pickupDateTime) pickupDateTimeEl.value = savedForm.pickupDateTime;
+        if (deliveryTimeEl && savedForm.deliveryTime) deliveryTimeEl.value = savedForm.deliveryTime;
+        if (orderNotesEl && savedForm.orderNotes) orderNotesEl.value = savedForm.orderNotes;
+
+        payBtns.forEach((b) => {
+          b.classList.toggle("active", b.dataset.payment === state.paymentMethod);
+        });
+      }
 
       function updateScrollTopVisibility() {
         if (!scrollTopBtn || !gridEl) return;
@@ -784,20 +894,13 @@
           scrollTopBtn.classList.remove("show");
           return;
         }
-        const targetIndex = Math.min(cards.length - 1, 15); // بعد 16 منتجاً
+        const targetIndex = Math.min(cards.length - 1, 15);
         const targetCard = cards[targetIndex];
         const triggerY = targetCard.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.2;
-        if (window.scrollY >= triggerY) {
-          scrollTopBtn.classList.add("show");
-        } else {
-          scrollTopBtn.classList.remove("show");
-        }
+        scrollTopBtn.classList.toggle("show", window.scrollY >= triggerY);
       }
 
-      scrollTopBtn?.addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-
+      scrollTopBtn?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
       window.addEventListener("scroll", updateScrollTopVisibility, { passive: true });
       window.addEventListener("resize", updateScrollTopVisibility);
 
@@ -822,324 +925,24 @@
         });
       }
 
-      function getDeliveryFee() {
-        return Number(deliveryZoneEl && deliveryZoneEl.value ? deliveryZoneEl.value : 0);
+      function getDeliveryZoneInfo() {
+        const opt = deliveryZoneEl?.options[deliveryZoneEl.selectedIndex];
+        const fee = Number(deliveryZoneEl?.value || 0);
+        const hours = Number(opt?.dataset?.hours || 12);
+        const scope = opt?.dataset?.scope || (hours === 12 ? "داخل السلط" : "خارج السلط");
+        const label = opt?.dataset?.label || scope;
+        return { fee, hours, scope, label };
       }
 
       function getTotals() {
         const count = state.cart.reduce((s, c) => s + c.qty, 0);
         const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
-        const delivery = state.cart.length ? getDeliveryFee() : 0;
-        return { count, subtotal, delivery, total: subtotal + delivery };
+        const { fee: delivery } = getDeliveryZoneInfo();
+        const effectiveDelivery = state.cart.length ? delivery : 0;
+        return { count, subtotal, delivery: effectiveDelivery, total: subtotal + effectiveDelivery };
       }
 
-      function isValidGpsUrl(val) {
-        if (!val) return true;
-        try {
-          const u = new URL(val);
-          const isHttp = u.protocol === "https:" || u.protocol === "http:";
-          const host = u.hostname.toLowerCase();
-          return isHttp && (
-            host.includes("google.") ||
-            host.includes("goo.gl") ||
-            host.includes("maps.apple.com") ||
-            host.includes("waze.com")
-          );
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function normalizeJordanPhone(raw) {
-        const digits = (raw || "").replace(/\D/g, "");
-        if (/^07[789]\d{7}$/.test(digits)) return digits;
-        if (/^9627[789]\d{7}$/.test(digits)) return "0" + digits.slice(3);
-        return null;
-      }
-
-      function renderCartBar() {
-        const { count, total } = getTotals();
-        if (barTotalEl) {
-          barTotalEl.textContent = "عدد الأصناف: " + count + " · السعر الكلي: " + total.toFixed(2) + " د.أ";
-        }
-        if (modalCountEl) modalCountEl.textContent = "عدد الأصناف: " + count;
-        if (modalGrandTotalEl) modalGrandTotalEl.textContent = "السعر الكلي: " + total.toFixed(2) + " د.أ";
-      }
-
-      function renderCategories() {
-        if (!categoriesEl) return;
-        const cats = ["الكل"].concat(Array.from(new Set(CATALOG.map((i) => i.category))));
-        if (!cats.includes(state.category)) state.category = "الكل";
-        categoriesEl.innerHTML = cats
-          .map((c) => '<button type="button" class="cat-btn ' + (state.category === c ? "active" : "") + '" data-cat="' + c + '">' + c + "</button>")
-          .join("");
-        categoriesEl.querySelectorAll(".cat-btn").forEach((b) => {
-          b.addEventListener("click", () => {
-            state.category = b.dataset.cat;
-            renderCategories();
-            renderCatalog();
-          });
-        });
-      }
-
-      function renderCatalog() {
-        if (!gridEl) return;
-        const q = (state.search || "").trim().toLowerCase();
-        const items = CATALOG.filter(
-          (i) =>
-            (state.category === "الكل" || i.category === state.category) &&
-            (!q || (i.name + i.desc + i.category).toLowerCase().includes(q))
-        );
-        if (!items.length) {
-          gridEl.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#5c6760;">لا توجد أصناف مطابقة للبحث.</p>';
-          updateScrollTopVisibility();
-          return;
-        }
-        const fallbackImg = svgPlaceholder("🌿", "#f3f6f4");
-        gridEl.innerHTML = items
-          .map((item) => {
-            const idx = state.selectedPack[item.id] || 0;
-            const pack = item.packs[idx] || item.packs[0];
-            const packsHtml = item.packs
-              .map((p, i) => '<button type="button" class="pack-btn ' + (i === idx ? "active" : "") + '" data-id="' + item.id + '" data-idx="' + i + '">' + p.label + "</button>")
-              .join("");
-            return (
-              '<article class="card">' +
-              '<div class="thumb-wrap"><img src="' + (item.image || fallbackImg) + '" alt="' + item.name + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + fallbackImg + '\';" /></div>' +
-              '<div class="card-body">' +
-              '<div class="cat-tag">' + item.category + "</div>" +
-              "<h3>" + item.name + "</h3>" +
-              '<p class="card-desc">' + item.desc + "</p>" +
-              '<div class="packs">' + packsHtml + "</div>" +
-              "</div>" +
-              '<div class="card-footer"><div class="price">' + pack.price.toFixed(2) + ' د.أ</div><button type="button" class="add-btn" data-add="' + item.id + '">+ أضف</button></div>' +
-              "</article>"
-            );
-          })
-          .join("");
-
-        gridEl.querySelectorAll(".pack-btn").forEach((b) => {
-          b.addEventListener("click", () => {
-            state.selectedPack[b.dataset.id] = Number(b.dataset.idx);
-            renderCatalog();
-          });
-        });
-
-        gridEl.querySelectorAll(".add-btn").forEach((b) => {
-          b.addEventListener("click", () => {
-            const item = CATALOG.find((x) => x.id === b.dataset.add);
-            if (!item) return;
-            const pack = item.packs[state.selectedPack[item.id] || 0] || item.packs[0];
-            const key = item.id + "__" + pack.label;
-            const found = state.cart.find((c) => c.key === key);
-            if (found) found.qty += 1;
-            else state.cart.push({ key, name: item.name, packLabel: pack.label, price: pack.price, qty: 1 });
-            renderCartBar();
-          });
-        });
-
-        updateScrollTopVisibility();
-      }
-
-      function renderCartModal() {
-        renderCartBar();
-        if (!cartItemsEl) return;
-        if (!state.cart.length) {
-          cartItemsEl.innerHTML = '<p style="color:#5c6760;text-align:center;">السلة فارغة حالياً. أضف أصنافاً من الكتالوج.</p>';
-          return;
-        }
-        const { subtotal, delivery, total } = getTotals();
-        const rows = state.cart
-          .map(
-            (c) =>
-              '<div class="cart-item"><div><strong>' +
-              c.name +
-              '</strong><div style="font-size:0.84rem;color:#5c6760;">' +
-              c.packLabel +
-              " · " +
-              (c.price * c.qty).toFixed(2) +
-              ' د.أ</div></div><div class="qty-controls"><button type="button" class="qty-btn" data-key="' +
-              c.key +
-              '" data-d="-1">-</button><span>' +
-              c.qty +
-              '</span><button type="button" class="qty-btn" data-key="' +
-              c.key +
-              '" data-d="1">+</button></div></div>'
-          )
-          .join("");
-        cartItemsEl.innerHTML =
-          rows +
-          '<div style="margin-top:12px;font-size:0.92rem;display:flex;justify-content:space-between;"><span>مجموع الأصناف</span><span>' +
-          subtotal.toFixed(2) +
-          ' د.أ</span></div>' +
-          '<div style="margin-top:6px;font-size:0.92rem;display:flex;justify-content:space-between;color:#5c6760;"><span>تكلفة التسليم</span><span>' +
-          delivery.toFixed(2) +
-          ' د.أ</span></div>' +
-          '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-weight:800;display:flex;justify-content:space-between;"><span>السعر الكلي مع التوصيل</span><span>' +
-          total.toFixed(2) +
-          " د.أ</span></div>";
-
-        cartItemsEl.querySelectorAll(".qty-btn").forEach((b) => {
-          b.addEventListener("click", () => {
-            const idx = state.cart.findIndex((x) => x.key === b.dataset.key);
-            if (idx === -1) return;
-            state.cart[idx].qty += Number(b.dataset.d);
-            if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-            renderCartModal();
-          });
-        });
-      }
-
-      detectGpsBtn?.addEventListener("click", () => {
-        clearFormErrors();
-        if (!navigator.geolocation) {
-          showFormError("المتصفح لا يدعم تحديد الموقع، يمكنك لصق رابط الخريطة يدوياً.", gpsInput);
-          return;
-        }
-        detectGpsBtn.disabled = true;
-        detectGpsBtn.textContent = "جاري التحديد...";
-
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const { latitude, longitude } = pos.coords;
-            gpsInput.value = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
-            detectGpsBtn.disabled = false;
-            detectGpsBtn.textContent = "موقعي GPS";
-          },
-          () => {
-            showFormError("تعذر تحديد الموقع تلقائياً (قد يكون متوقفاً على الكمبيوتر أو مرفوضاً). الصق رابط الخريطة يدوياً.", gpsInput);
-            detectGpsBtn.disabled = false;
-            detectGpsBtn.textContent = "موقعي GPS";
-          },
-          { enableHighAccuracy: true, timeout: 10000 }
-        );
-      });
-
-      payBtns.forEach((b) => {
-        b.addEventListener("click", () => {
-          payBtns.forEach((x) => x.classList.remove("active"));
-          b.classList.add("active");
-          state.paymentMethod = b.dataset.payment || "الدفع نقداً عند الاستلام";
-          clearFormErrors();
-        });
-      });
-
-      [nameInput, deliveryZoneEl, gpsInput, deliveryAddressEl, phoneInput, deliveryTimeEl].forEach((el) => {
-        el?.addEventListener("input", () => el.classList.remove("invalid"));
-        el?.addEventListener("change", () => el.classList.remove("invalid"));
-      });
-
-      if (searchInput) {
-        searchInput.addEventListener("input", (e) => {
-          state.search = e.target.value;
-          renderCatalog();
-        });
-      }
-      if (deliveryZoneEl) {
-        deliveryZoneEl.addEventListener("change", () => renderCartModal());
-      }
-      document.getElementById("openCartBtn").addEventListener("click", () => {
-        clearFormErrors();
-        renderCartModal();
-        cartModal.classList.add("open");
-      });
-      document.getElementById("closeCartBtn").addEventListener("click", () => cartModal.classList.remove("open"));
-      backToMainBtn?.addEventListener("click", () => {
-        cartModal.classList.remove("open");
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-      cartModal.addEventListener("click", (e) => {
-        if (e.target === cartModal) cartModal.classList.remove("open");
-      });
-
-      document.getElementById("sendWaBtn").addEventListener("click", () => {
-        clearFormErrors();
-
-        if (!state.cart.length) {
-          showFormError("أضف صنفاً واحداً على الأقل قبل الإرسال.");
-          return;
-        }
-
-        const customer = (nameInput.value || "").trim();
-        const zoneOpt = deliveryZoneEl.options[deliveryZoneEl.selectedIndex];
-        const zoneLabel = (zoneOpt && zoneOpt.dataset.label) || "";
-        const gps = (gpsInput.value || "").trim();
-        const address = (deliveryAddressEl.value || "").trim();
-        const rawPhone = (phoneInput.value || "").trim();
-        const cleanPhone = normalizeJordanPhone(rawPhone);
-        const deliveryTime = deliveryTimeEl.value;
-        const notes = (orderNotesEl.value || "").trim();
-        const { count, subtotal, delivery, total } = getTotals();
-
-        if (!customer) {
-          showFormError("يرجى إدخال الاسم.", nameInput);
-          return;
-        }
-        if (!zoneLabel) {
-          showFormError("يرجى اختيار منطقة التوصيل.", deliveryZoneEl);
-          return;
-        }
-        if (gps && !isValidGpsUrl(gps)) {
-          showFormError("يرجى إدخال رابط خرائط صحيح (Google Maps / Waze / Apple Maps) أو تركه فارغاً.", gpsInput);
-          return;
-        }
-        if (!address) {
-          showFormError("يرجى إدخال العنوان التفصيلي.", deliveryAddressEl);
-          return;
-        }
-        if (!cleanPhone) {
-          showFormError("يرجى إدخال رقم مستلم أردني فعّال (مثال: 0791234567).", phoneInput);
-          return;
-        }
-        if (!deliveryTime) {
-          showFormError("يرجى اختيار موعد التسليم المفضل.", deliveryTimeEl);
-          return;
-        }
-
-        const lines = [
-          "مرحبا، هذا طلبي:",
-          ...state.cart.map((c) => "- " + c.name + " (" + c.packLabel + ") × " + c.qty + " = " + (c.price * c.qty).toFixed(2) + " د.أ"),
-          "------------------",
-          "عدد الأصناف: " + count,
-          "مجموع الأصناف: " + subtotal.toFixed(2) + " د.أ",
-          "تكلفة التسليم (" + zoneLabel + "): " + delivery.toFixed(2) + " د.أ",
-          "السعر الكلي: " + total.toFixed(2) + " د.أ",
-          "الاسم: " + customer
-        ];
-        if (gps) lines.push("موقع GPS: " + gps);
-        lines.push("العنوان: " + address);
-        lines.push("رقم المستلم: " + cleanPhone);
-        lines.push("موعد التسليم: " + deliveryTime);
-        lines.push("طريقة الدفع: " + state.paymentMethod);
-        if (notes) lines.push("ملاحظات: " + notes);
-
-        window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
-      });
-
-      async function loadProductsFromJson() {
-        try {
-          const res = await fetch(PRODUCTS_URL, { cache: "no-store" });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const rawData = await res.json();
-          const normalized = normalizeCatalogData(rawData);
-          if (normalized) {
-            CATALOG = normalized;
-            initSelectedPacks();
-          }
-        } catch (_) {
-          // يبقي على FALLBACK_CATALOG المضمّن في الصفحة
-        }
-        renderCategories();
-        renderCatalog();
-        renderCartBar();
-      }
-
-      initSelectedPacks();
-      renderCategories();
-      renderCatalog();
-      renderCartBar();
-      loadProductsFromJson();
-    })();
-  </script>
-</body>
-</html>
+      function getBaseStartEpoch() {
+        const raw = pickupDateTimeEl?.value;
+        if (!raw) return Date.now();
+        const parsed = new Date(raw
