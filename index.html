@@ -63,7 +63,7 @@
       align-items: center;
       gap: 12px;
       min-width: 0;
-      flex: 1 1 320px;
+      flex: 1 1 280px;
     }
 
     .brand-badge {
@@ -91,32 +91,112 @@
       color: var(--muted);
     }
 
-    .header-timer-wrap {
+    /* عداد الطلبات النشطة في الجهة المقابلة لاسم الموقع */
+    .header-orders-wrap {
+      position: relative;
       display: none;
       align-items: center;
       gap: 8px;
+      flex-shrink: 0;
+    }
+    .header-orders-wrap.show {
+      display: flex;
+    }
+
+    .header-timer-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      border: 1.5px solid #bfd9c9;
       background: #eef6f1;
-      border: 1.5px solid #b9d8c6;
       color: var(--brand-dark);
-      border-radius: 12px;
-      padding: 8px 12px;
+      font-family: inherit;
       font-size: 0.82rem;
       font-weight: 800;
       cursor: pointer;
-      box-shadow: var(--shadow);
-      flex-shrink: 0;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(21, 66, 44, 0.08);
+    }
+    .header-timer-btn:hover {
+      background: #e1f0e7;
     }
 
-    .header-timer-wrap.show {
-      display: inline-flex;
+    .header-orders-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      inset-inline-end: 0;
+      width: min(360px, 92vw);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: 0 14px 32px rgba(21, 66, 44, 0.16);
+      padding: 12px;
+      z-index: 50;
+      display: none;
+    }
+    .header-orders-popover.open {
+      display: block;
     }
 
-    .header-timer-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 50%;
+    .popover-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 8px;
+    }
+
+    .popover-order-item {
+      border: 1px solid #d7e6dc;
+      background: #f9fcfa;
+      border-radius: 11px;
+      padding: 9px 10px;
+      font-size: 0.8rem;
+      margin-bottom: 8px;
+    }
+    .popover-order-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .popover-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 7px;
+      flex-wrap: wrap;
+    }
+
+    .mini-wa-btn {
+      border: 1px solid var(--whatsapp);
       background: var(--whatsapp);
-      flex-shrink: 0;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-close-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-close-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .controls {
@@ -315,6 +395,7 @@
       color: var(--muted);
     }
 
+    /* مؤشر السهم الصغير للعودة إلى الأعلى */
     .scroll-top-btn {
       position: fixed;
       left: 16px;
@@ -351,33 +432,6 @@
       width: 19px;
       height: 19px;
       display: block;
-    }
-
-    .toast-banner {
-      position: fixed;
-      top: 86px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-14px);
-      background: var(--brand-dark);
-      color: #ffffff;
-      border: 1px solid #2e7b55;
-      border-radius: 14px;
-      padding: 12px 18px;
-      font-size: 0.9rem;
-      font-weight: 800;
-      box-shadow: 0 12px 28px rgba(21, 66, 44, 0.24);
-      z-index: 80;
-      opacity: 0;
-      visibility: hidden;
-      transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
-      max-width: min(92vw, 520px);
-      text-align: center;
-    }
-
-    .toast-banner.show {
-      opacity: 1;
-      visibility: visible;
-      transform: translateX(-50%) translateY(0);
     }
 
     .cart-bar {
@@ -481,117 +535,58 @@
       font-weight: 700;
     }
 
-    .active-orders-section {
-      margin-top: 14px;
-      display: grid;
-      gap: 10px;
-    }
-
-    .active-order-card {
+    .active-order-box {
+      margin-top: 12px;
       padding: 12px;
       border-radius: 12px;
       background: #eef6f1;
       border: 1px solid #bfd9c9;
       color: var(--brand-dark);
       font-size: 0.85rem;
+      display: none;
     }
+    .active-order-box.show { display: block; }
 
-    .active-order-card.expired {
-      background: #fcfdfb;
-      border-color: #d6dfd9;
+    .order-card {
+      background: #ffffff;
+      border: 1px solid #cfe1d6;
+      border-radius: 10px;
+      padding: 9px 11px;
+      margin-top: 8px;
     }
-
     .order-card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      margin-bottom: 6px;
+      font-weight: 800;
     }
-
     .order-badge {
       font-size: 0.74rem;
-      font-weight: 800;
       padding: 2px 8px;
       border-radius: 999px;
-      background: #ffffff;
-      border: 1px solid #bfd9c9;
+      background: #e1f0e7;
       color: var(--brand-dark);
     }
-
-    .order-actions {
-      margin-top: 10px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+    .order-badge.expired {
+      background: #fef2f2;
+      color: var(--danger);
     }
 
-    .order-wa-btn,
-    .order-close-btn {
-      border-radius: 9px;
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 0.8rem;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .order-wa-btn {
-      border: 1.5px solid var(--whatsapp);
-      background: var(--whatsapp);
-      color: #ffffff;
-    }
-
-    .order-close-btn {
-      border: 1.5px solid var(--brand);
-      background: #ffffff;
-      color: var(--brand-dark);
-    }
-
-    .order-close-btn:disabled {
-      opacity: 0.5;
-      border-color: #cbd5cf;
-      color: var(--muted);
-      cursor: not-allowed;
-    }
-
-    .post-order-bar {
+    .post-order-panel {
       margin-top: 12px;
       padding: 12px;
       border-radius: 12px;
       background: #f6f8f7;
-      border: 1px solid var(--border);
+      border: 1px solid #d5dfd9;
       display: none;
-      gap: 8px;
     }
-
-    .post-order-bar.show {
-      display: grid;
-    }
-
-    .post-order-msg {
-      font-size: 0.84rem;
-      font-weight: 800;
+    .post-order-panel.show { display: block; }
+    .post-order-panel p {
+      margin: 0 0 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
       color: var(--brand-dark);
-    }
-
-    .post-order-btns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .clear-cart-btn {
-      border: 1.5px solid var(--brand);
-      background: #eef6f1;
-      color: var(--brand-dark);
-      border-radius: 10px;
-      padding: 9px 12px;
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 800;
-      cursor: pointer;
     }
 
     .close-btn {
@@ -683,7 +678,7 @@
 
     .modal-actions { margin-top: 14px; }
 
-    .pay-btn, .send-wa-btn, .back-home-btn {
+    .pay-btn, .send-wa-btn, .back-home-btn, .clear-cart-btn {
       border-radius: 10px;
       padding: 10px 12px;
       font-family: inherit;
@@ -698,6 +693,17 @@
     .send-wa-btn { border: 1.5px solid var(--whatsapp); background: var(--whatsapp); color: #ffffff; }
     .send-wa-btn:hover { background: #14854a; border-color: #14854a; }
 
+    .clear-cart-btn {
+      border: 1.5px solid #d5dfd9;
+      background: #eef6f1;
+      color: var(--brand-dark);
+      width: 100%;
+      margin-top: 10px;
+    }
+    .clear-cart-btn:hover {
+      background: #e1f0e7;
+    }
+
     .form-error {
       margin-top: 10px;
       padding: 9px 12px;
@@ -710,10 +716,37 @@
       display: none;
     }
     .form-error.show { display: block; }
+
+    /* إشعار عائم متناسق مع ألوان الصفحة */
+    .toast-notice {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--brand-dark);
+      color: #ffffff;
+      border: 1px solid #2e7853;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(21, 66, 44, 0.25);
+      z-index: 90;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast-notice.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
-  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+  <div id="toastNotice" class="toast-notice" role="status" aria-live="polite"></div>
 
   <header>
     <div class="container">
@@ -726,10 +759,18 @@
           </div>
         </div>
 
-        <button id="headerTimerBtn" class="header-timer-wrap" type="button" title="عرض الطلبات النشطة والعداد">
-          <span class="header-timer-dot"></span>
-          <span id="headerTimerText">الطلبات النشطة: 0</span>
-        </button>
+        <div id="headerOrdersWrap" class="header-orders-wrap">
+          <button id="headerTimerBtn" class="header-timer-btn" type="button" aria-expanded="false">
+            <span id="headerTimerText">الطلبات النشطة (0)</span>
+          </button>
+          <div id="headerOrdersPopover" class="header-orders-popover">
+            <div class="popover-head">
+              <span>الطلبات النشطة والمتابعة</span>
+              <button id="closePopoverBtn" class="close-btn" type="button" style="width:26px;height:26px;font-size:0.85rem;">✕</button>
+            </div>
+            <div id="headerOrdersList"></div>
+          </div>
+        </div>
       </div>
 
       <section class="controls">
@@ -772,6 +813,8 @@
         <span id="modalGrandTotal">السعر الكلي: 0.00 د.أ</span>
       </div>
       <div id="cartItems"></div>
+
+      <button id="manualClearCartBtn" class="clear-cart-btn" type="button">إفراغ السلة</button>
 
       <div class="field">
         <label for="customerName">الاسم <span class="req">*</span></label>
@@ -837,14 +880,11 @@
         <button id="backToMainBtn" class="back-home-btn" type="button">القائمة الرئيسية</button>
       </div>
 
-      <div id="activeOrdersSection" class="active-orders-section"></div>
+      <div id="activeOrderBox" class="active-order-box"></div>
 
-      <div id="postOrderBar" class="post-order-bar">
-        <div id="postOrderMsg" class="post-order-msg"></div>
-        <div class="post-order-btns">
-          <button id="clearAndCloseBtn" class="clear-cart-btn" type="button">إفراغ السلة وإغلاق النافذة</button>
-          <button id="keepOpenCloseBtn" class="back-home-btn" type="button">إغلاق النافذة فقط</button>
-        </div>
+      <div id="postOrderPanel" class="post-order-panel">
+        <p id="postOrderMessage">شكراً لك! تم إرسال طلبك وتم إفراغ السلة تلقائياً.</p>
+        <button id="closeAfterOrderBtn" class="back-home-btn" type="button" style="width:100%;">إغلاق نافذة طلبي</button>
       </div>
     </div>
   </div>
@@ -876,8 +916,8 @@
       }
 
       function loadInitialOrders() {
-        const stored = readStorage(KEYS.orders, null);
-        if (Array.isArray(stored)) return stored;
+        const list = readStorage(KEYS.orders, null);
+        if (Array.isArray(list) && list.length) return list;
         const legacy = readStorage(KEYS.legacyOrder, null);
         if (legacy && legacy.id && legacy.deadlineEpoch) return [legacy];
         return [];
@@ -892,7 +932,7 @@
         cart: Array.isArray(readStorage(KEYS.cart, [])) ? readStorage(KEYS.cart, []) : [],
         paymentMethod: (savedForm && savedForm.paymentMethod) ? savedForm.paymentMethod : "الدفع نقداً عند الاستلام",
         activeOrders: loadInitialOrders(),
-        lastSubmittedOrderId: null
+        lastSubmittedOrder: null
       };
 
       const gridEl = document.getElementById("catalogGrid");
@@ -900,24 +940,22 @@
       const gpsInput = document.getElementById("gpsAddress");
       const detectGpsBtn = document.getElementById("detectGpsBtn");
       const formErrorEl = document.getElementById("formError");
-      const toastBannerEl = document.getElementById("toastBanner");
-      const headerTimerBtnEl = document.getElementById("headerTimerBtn");
-      const headerTimerTextEl = document.getElementById("headerTimerText");
-      const activeOrdersSectionEl = document.getElementById("activeOrdersSection");
-      const postOrderBarEl = document.getElementById("postOrderBar");
-      const postOrderMsgEl = document.getElementById("postOrderMsg");
+      const toastEl = document.getElementById("toastNotice");
+      const headerOrdersWrap = document.getElementById("headerOrdersWrap");
+      const headerTimerBtn = document.getElementById("headerTimerBtn");
+      const headerTimerText = document.getElementById("headerTimerText");
+      const headerOrdersPopover = document.getElementById("headerOrdersPopover");
+      const headerOrdersList = document.getElementById("headerOrdersList");
+      const postOrderPanel = document.getElementById("postOrderPanel");
+      const postOrderMessage = document.getElementById("postOrderMessage");
 
       let toastTimeout = null;
       function showToast(msg) {
-        if (!toastBannerEl) return;
-        toastBannerEl.textContent = msg;
-        toastBannerEl.classList.add("show");
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
         clearTimeout(toastTimeout);
-        toastTimeout = setTimeout(() => toastBannerEl.classList.remove("show"), 4500);
-      }
-
-      function saveOrders() {
-        writeStorage(KEYS.orders, state.activeOrders);
+        toastTimeout = setTimeout(() => toastEl.classList.remove("show"), 4200);
       }
 
       function updateScrollTopVisibility() {
@@ -982,12 +1020,6 @@
         return null;
       }
 
-      function toWhatsAppInternationalPhone(localPhone) {
-        const clean = normalizeJordanPhone(localPhone);
-        if (!clean) return WHATSAPP_NUMBER;
-        return "962" + clean.slice(1);
-      }
-
       function initPacks() {
         CATALOG.forEach((item, i) => {
           if (!item.id) item.id = "p-" + i;
@@ -1038,78 +1070,109 @@
       }
 
       function fmtLeft(ms) {
-        if (ms <= 0) return "00:00:00";
+        if (ms <= 0) return "انتهت مدة التوصيل";
         const sec = Math.floor(ms / 1000);
         return [Math.floor(sec / 3600), Math.floor((sec % 3600) / 60), sec % 60].map(n => String(n).padStart(2, "0")).join(":");
       }
 
-      function renderActiveOrders() {
-        const now = Date.now();
-        if (headerTimerBtnEl && headerTimerTextEl) {
-          if (!state.activeOrders.length) {
-            headerTimerBtnEl.classList.remove("show");
-          } else {
-            const nearest = state.activeOrders.reduce((min, o) => (o.deadlineEpoch < min.deadlineEpoch ? o : min), state.activeOrders[0]);
-            const rem = nearest.deadlineEpoch - now;
-            const statusLabel = rem > 0 ? "متبقي " + fmtLeft(rem) : "انتهت المدة";
-            headerTimerTextEl.textContent = "طلبات نشطة (" + state.activeOrders.length + ") · " + nearest.id + " · " + statusLabel;
-            headerTimerBtnEl.classList.add("show");
-          }
-        }
+      function saveOrders() {
+        writeStorage(KEYS.orders, state.activeOrders);
+      }
 
-        if (!activeOrdersSectionEl) return;
-        if (!state.activeOrders.length) {
-          activeOrdersSectionEl.innerHTML = "";
+      function notifyAdminDelivered(order) {
+        const lines = [
+          "إشعار استلام طلب — طلبك عندك",
+          "رقم الطلب: " + order.id,
+          "العميل: " + (order.customerName || "غير محدد"),
+          "الهاتف: " + (order.phone || "غير محدد"),
+          "النطاق: " + order.scope,
+          "العنوان: " + order.address,
+          "الحالة: تم استلام الطلب حسب المتابعة (صور التسليم / محادثات واتساب)."
+        ];
+        window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+        showToast("تم فتح واتساب لإبلاغ الإدارة باستلام الطلب " + order.id + ".");
+      }
+
+      function closeActiveOrder(orderId) {
+        const order = state.activeOrders.find(o => o.id === orderId);
+        if (!order) return;
+        const isExpired = Date.now() >= order.deadlineEpoch;
+        if (!isExpired) {
+          showToast("لا يمكن إغلاق الطلب " + orderId + " قبل انتهاء مدة التسليم.");
+          return;
+        }
+        state.activeOrders = state.activeOrders.filter(o => o.id !== orderId);
+        saveOrders();
+        renderOrdersUI();
+        showToast("تم إغلاق الطلب " + orderId + " بعد انتهاء مدة التسليم.");
+      }
+
+      function renderOrdersUI() {
+        const now = Date.now();
+        const box = document.getElementById("activeOrderBox");
+        const orders = state.activeOrders;
+
+        if (!orders.length) {
+          headerOrdersWrap.classList.remove("show");
+          headerOrdersPopover.classList.remove("open");
+          if (box) {
+            box.classList.remove("show");
+            box.innerHTML = "";
+          }
           return;
         }
 
-        activeOrdersSectionEl.innerHTML = state.activeOrders.map(o => {
-          const remMs = o.deadlineEpoch - now;
-          const isExpired = remMs <= 0;
-          const leftText = isExpired ? "انتهت مدة التسليم (يمكن إغلاق الطلب الآن)" : fmtLeft(remMs);
+        // العداد في الهيدر مقابل اسم الموقع
+        headerOrdersWrap.classList.add("show");
+        const nearest = orders.reduce((min, o) => (o.deadlineEpoch < min.deadlineEpoch ? o : min), orders[0]);
+        const nearestLeft = fmtLeft(nearest.deadlineEpoch - now);
+        headerTimerText.textContent = "نشط (" + orders.length + ") · " + nearestLeft;
+
+        const cardsHtml = orders.map(o => {
+          const leftMs = o.deadlineEpoch - now;
+          const expired = leftMs <= 0;
+          const leftText = fmtLeft(leftMs);
+          const closeAttr = expired ? "" : "disabled title='يُغلق بعد انتهاء مدة التسليم'";
           return (
-            '<div class="active-order-card ' + (isExpired ? "expired" : "") + '">' +
+            '<div class="order-card">' +
               '<div class="order-card-head">' +
-                '<strong>الطلب النشط: ' + o.id + '</strong>' +
-                '<span class="order-badge">' + (isExpired ? "جاهز للإغلاق" : "قيد التوصيل") + '</span>' +
+                '<span>' + o.id + ' · ' + o.scope + '</span>' +
+                '<span class="order-badge ' + (expired ? "expired" : "") + '">' + (expired ? "انتهت المدة" : leftText) + '</span>' +
               '</div>' +
-              '<div>العميل: ' + o.customerName + ' · الهاتف: <span dir="ltr">' + o.phone + '</span></div>' +
-              '<div>النطاق: ' + o.scope + ' (' + o.hours + ' ساعة بعد الطلب) · العنوان: ' + o.address + '</div>' +
-              '<div>الموعد المتوقع: ' + new Date(o.deadlineEpoch).toLocaleString("ar-JO") + '</div>' +
-              '<div style="margin-top:4px;"><strong>الوقت المتبقي: ' + leftText + '</strong></div>' +
-              '<div class="order-actions">' +
-                '<button type="button" class="order-wa-btn" data-delivered="' + o.id + '">إبلاغ العميل بالتسليم (واتساب)</button>' +
-                '<button type="button" class="order-close-btn" data-close-order="' + o.id + '" ' + (isExpired ? "" : "disabled") + '>' + (isExpired ? "إغلاق الطلب" : "مقفل حتى انتهاء المدة") + '</button>' +
+              '<div style="font-size:0.78rem;color:#46544c;margin-top:4px;">العنوان: ' + o.address + '</div>' +
+              '<div style="font-size:0.76rem;color:#5c6760;">الموعد المتوقع: ' + new Date(o.deadlineEpoch).toLocaleString("ar-JO") + '</div>' +
+              '<div class="popover-actions">' +
+                '<button type="button" class="mini-wa-btn" data-confirm-id="' + o.id + '">إبلاغ الإدارة بالاستلام</button>' +
+                '<button type="button" class="mini-close-btn" data-close-id="' + o.id + '" ' + closeAttr + '>إغلاق الطلب</button>' +
               '</div>' +
             '</div>'
           );
         }).join("");
 
-        activeOrdersSectionEl.querySelectorAll("[data-delivered]").forEach(btn => {
+        headerOrdersList.innerHTML = cardsHtml;
+        headerOrdersList.querySelectorAll("[data-confirm-id]").forEach(btn => {
           btn.onclick = () => {
-            const order = state.activeOrders.find(x => x.id === btn.dataset.delivered);
-            if (!order) return;
-            const waPhone = toWhatsAppInternationalPhone(order.phone);
-            const msg = [
-              "مرحباً " + order.customerName + "،",
-              "نود إعلامك بأنه تم تسليم طلبك رقم (" + order.id + ") بنجاح حسب المتابعة وصور التسليم.",
-              "شكراً لطلبك من متجرنا طلبك عندك 🌿"
-            ].join("\n");
-            window.open("https://wa.me/" + waPhone + "?text=" + encodeURIComponent(msg), "_blank", "noopener");
-            showToast("تم فتح واتساب لإبلاغ العميل (" + order.phone + ") بتسليم الطلب " + order.id + ".");
+            const ord = state.activeOrders.find(x => x.id === btn.dataset.confirmId);
+            if (ord) notifyAdminDelivered(ord);
           };
+        });
+        headerOrdersList.querySelectorAll("[data-close-id]").forEach(btn => {
+          btn.onclick = () => closeActiveOrder(btn.dataset.closeId);
         });
 
-        activeOrdersSectionEl.querySelectorAll("[data-close-order]").forEach(btn => {
-          btn.onclick = () => {
-            const order = state.activeOrders.find(x => x.id === btn.dataset.closeOrder);
-            if (!order || order.deadlineEpoch > Date.now()) return;
-            state.activeOrders = state.activeOrders.filter(x => x.id !== order.id);
-            saveOrders();
-            renderActiveOrders();
-            showToast("تم إغلاق الطلب " + order.id + " بعد انتهاء مدة التسليم.");
-          };
-        });
+        if (box) {
+          box.innerHTML = '<strong>الطلبات النشطة (' + orders.length + ') — لا تُغلق إلا بعد انتهاء مدة التسليم</strong>' + cardsHtml;
+          box.classList.add("show");
+          box.querySelectorAll("[data-confirm-id]").forEach(btn => {
+            btn.onclick = () => {
+              const ord = state.activeOrders.find(x => x.id === btn.dataset.confirmId);
+              if (ord) notifyAdminDelivered(ord);
+            };
+          });
+          box.querySelectorAll("[data-close-id]").forEach(btn => {
+            btn.onclick = () => closeActiveOrder(btn.dataset.closeId);
+          });
+        }
       }
 
       function renderBar() {
@@ -1117,7 +1180,7 @@
         document.getElementById("barTotal").textContent = "عدد الأصناف: " + count + " · السعر الكلي: " + total.toFixed(2) + " د.أ";
         document.getElementById("modalCount").textContent = "عدد الأصناف: " + count;
         document.getElementById("modalGrandTotal").textContent = "السعر الكلي: " + total.toFixed(2) + " د.أ";
-        renderActiveOrders();
+        renderOrdersUI();
       }
 
       function renderCategories() {
@@ -1157,6 +1220,19 @@
           writeStorage(KEYS.cart, state.cart);
           renderBar();
         });
+      }
+
+      function clearCart(options) {
+        const opts = options || {};
+        state.cart = [];
+        writeStorage(KEYS.cart, state.cart);
+        renderCartModal();
+        if (opts.message) {
+          showToast(opts.message);
+        }
+        if (opts.closeModal) {
+          document.getElementById("cartModal").classList.remove("open");
+        }
       }
 
       function renderCartModal() {
@@ -1250,36 +1326,46 @@
         );
       });
 
-      function openCartModal() {
+      headerTimerBtn?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = headerOrdersPopover.classList.toggle("open");
+        headerTimerBtn.setAttribute("aria-expanded", String(open));
+      });
+      document.getElementById("closePopoverBtn")?.addEventListener("click", () => {
+        headerOrdersPopover.classList.remove("open");
+        headerTimerBtn?.setAttribute("aria-expanded", "false");
+      });
+      document.addEventListener("click", (e) => {
+        if (headerOrdersWrap && !headerOrdersWrap.contains(e.target)) {
+          headerOrdersPopover.classList.remove("open");
+          headerTimerBtn?.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      document.getElementById("manualClearCartBtn").onclick = () => {
+        if (!state.cart.length) {
+          showToast("السلة فارغة بالفعل.");
+          return;
+        }
+        clearCart({ message: "تم إفراغ السلة بنجاح." });
+      };
+
+      document.getElementById("closeAfterOrderBtn").onclick = () => {
+        document.getElementById("cartModal").classList.remove("open");
+      };
+
+      document.getElementById("searchInput").oninput = e => { state.search = e.target.value; renderCatalog(); };
+      document.getElementById("openCartBtn").onclick = () => {
         clearFormErrors();
         renderCartModal();
         document.getElementById("cartModal").classList.add("open");
-      }
-
-      function closeCartModal() {
+      };
+      document.getElementById("closeCartBtn").onclick = () => document.getElementById("cartModal").classList.remove("open");
+      document.getElementById("backToMainBtn").onclick = () => {
         document.getElementById("cartModal").classList.remove("open");
-      }
-
-      document.getElementById("searchInput").oninput = e => { state.search = e.target.value; renderCatalog(); };
-      document.getElementById("openCartBtn").onclick = openCartModal;
-      headerTimerBtnEl.onclick = openCartModal;
-      document.getElementById("closeCartBtn").onclick = closeCartModal;
-      document.getElementById("backToMainBtn").onclick = () => { closeCartModal(); window.scrollTo({ top: 0, behavior: "smooth" }); };
-      document.getElementById("cartModal").onclick = e => { if (e.target.id === "cartModal") closeCartModal(); };
-
-      document.getElementById("clearAndCloseBtn").onclick = () => {
-        state.cart = [];
-        writeStorage(KEYS.cart, state.cart);
-        renderCartModal();
-        postOrderBarEl.classList.remove("show");
-        closeCartModal();
-        showToast("تم إفراغ السلة وإغلاق النافذة · شكراً لطلبك من متجرنا 🌿");
+        window.scrollTo({ top: 0, behavior: "smooth" });
       };
-
-      document.getElementById("keepOpenCloseBtn").onclick = () => {
-        postOrderBarEl.classList.remove("show");
-        closeCartModal();
-      };
+      document.getElementById("cartModal").onclick = e => { if (e.target.id === "cartModal") e.currentTarget.classList.remove("open"); };
 
       document.getElementById("sendWaBtn").onclick = () => {
         clearFormErrors();
@@ -1321,11 +1407,10 @@
           startEpoch,
           deadlineEpoch
         };
-        state.activeOrders = [newOrder].concat(state.activeOrders.filter(o => o.id !== orderId));
-        state.lastSubmittedOrderId = orderId;
+        state.activeOrders.push(newOrder);
+        state.lastSubmittedOrder = newOrder;
         saveOrders();
         saveForm();
-        renderActiveOrders();
 
         const lines = [
           "مرحبا، هذا طلبي (" + orderId + "):",
@@ -1347,9 +1432,12 @@
 
         window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
 
-        postOrderMsgEl.textContent = "تم إرسال الطلب (" + orderId + ") · شكراً لطلبك من متجرنا 🌿";
-        postOrderBarEl.classList.add("show");
-        showToast("تم إرسال الطلب (" + orderId + ") · شكراً لطلبك من متجرنا 🌿");
+        // إفراغ السلة تلقائياً بعد الإرسال + إشعار الشكر + إظهار خيار إغلاق نافذة طلبي
+        clearCart({ message: "شكراً لك! تم إرسال طلبك " + orderId + " وتم إفراغ السلة تلقائياً." });
+        if (postOrderMessage && postOrderPanel) {
+          postOrderMessage.textContent = "شكراً لك! تم إرسال الطلب " + orderId + " وتم إفراغ السلة تلقائياً.";
+          postOrderPanel.classList.add("show");
+        }
       };
 
       initPacks();
@@ -1365,7 +1453,7 @@
         })
         .catch(() => {});
 
-      setInterval(renderActiveOrders, 1000);
+      setInterval(renderOrdersUI, 1000);
     })();
   </script>
 </body>
