@@ -2,11 +2,11 @@
 
 [
   { "id": "turkish-coffee-beans",
- "name": "قهوة تركية حب",
+ "name": "قهوة تركية وسط بدون هيل",
  "category": "قهوة",
  "image": "",
  "desc": "حبوب قهوة محمصة بعناية للطحن حسب الطلب.",
- "packs": [{ "label": "100 غ", "price": 0.85 }, { "label": "250 غ", "price": 1.95 }, { "label": "500 غ", "price": 3.60 }] },
+ "packs": [{ "label": "100 غ", "price": 1.00 }, { "label": "250 غ", "price": 2.50 }, { "label": "500 غ", "price": 5.00 }] },
 
   { "id": "turkish-coffee-ground", "name": "قهوة تركية مطحون", "category": "قهوة", "image": "", "desc": "طحنة ناعمة مناسبة للركوة والتحضير اليومي.", "packs": [{ "label": "250 غ", "price": 1.50 }, { "label": "500 غ", "price": 2.85 }, { "label": "1 كغ", "price": 5.40 }] },
   { "id": "brazilian-coffee", "name": "قهوة برازيلي", "category": "قهوة", "image": "", "desc": "قوام متوازن ونكهة كلاسيكية مريحة.", "packs": [{ "label": "100 غ", "price": 0.85 }, { "label": "250 غ", "price": 1.95 }, { "label": "500 غ", "price": 3.60 }] },
