@@ -316,7 +316,7 @@
     </div>
 
     <div class="status-bar">
-      <div id="catalogStats">جاري تحميل كتالوج المنتجات (products_catalog_621.csv)...</div>
+      <div id="catalogStats">جاري تحميل كتالوج المنتجات ()...</div>
       <div id="activeOrderBadge"></div>
     </div>
 
@@ -397,7 +397,7 @@
   </div>
 
   <script>
-    const CSV_URL = "./products_catalog_621.csv";
+    
     const STORAGE_KEYS = {
       cart: "talabak_andak_cart_v1",
       checkout: "talabak_andak_checkout_v1",
@@ -505,10 +505,10 @@
         populateCategories();
         applyFilters();
         document.getElementById("catalogStats").textContent =
-          `تم تحميل ${allProducts.length} منتجاً من products_catalog_621.csv`;
+          `تم تحميل ${allProducts.length} منتجاً من `;
       } catch (err) {
         document.getElementById("catalogStats").textContent =
-          `تعذر قراءة products_catalog_621.csv (${err.message}). تأكد من وجود الملف في جذر المستودع.`;
+          `تعذر قراءة  (${err.message}). تأكد من وجود الملف في جذر المستودع.`;
       }
     }
 
