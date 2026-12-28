@@ -3,560 +3,1143 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>طلبك عندك</title>
+  <title>طلبك عندك · كتالوج بهارات وأعشاب وزيوت</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f6f4;
+      --bg: #ffffff;
       --surface: #ffffff;
-      --text: #1c241f;
-      --muted: #606d65;
-      --primary: #1b6b3e;
-      --primary-hover: #145230;
-      --border: #dce3de;
-      --soft: #eef5f0;
-      --danger: #a61b1b;
+      --soft: #f6f8f7;
+      --ink: #1b221e;
+      --muted: #5c6760;
+      --brand: #1f5c3e;
+      --brand-dark: #15422c;
+      --accent: #a86f24;
+      --border: #e6eae7;
+      --whatsapp: #189d58;
+      --danger: #b91c1c;
+      --shadow: 0 6px 20px rgba(27, 34, 30, 0.05);
+      --radius: 14px;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      font-family: "Cairo", system-ui, -apple-system, sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
+      line-height: 1.55;
+      padding-bottom: 118px;
     }
 
-    .topbar {
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+
+    header {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 18px 0 22px;
       position: sticky;
       top: 0;
-      z-index: 20;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 18px;
+      z-index: 30;
+    }
+
+    .brand {
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
       align-items: center;
-      justify-content: space-between;
-    }
-
-    .topbar-title {
-      margin: 0;
-      font-size: 1.2rem;
-      color: var(--primary);
-    }
-
-    .topbar-controls {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      flex: 1;
-      justify-content: flex-end;
-    }
-
-    input, select, textarea {
-      padding: 8px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-size: 0.92rem;
-      font-family: inherit;
-      background: #fff;
-      color: var(--text);
-    }
-
-    #searchInput { min-width: 210px; }
-
-    button {
-      padding: 8px 13px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    button:hover { background: #eef2ef; }
-    button.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
-    button.primary:hover { background: var(--primary-hover); }
-    button.danger { color: var(--danger); border-color: #ecc9c9; background: #fff6f6; }
-
-    .wrap {
-      max-width: 1240px;
-      margin: 0 auto;
-      padding: 16px 18px 40px;
-    }
-
-    .info-strip {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
-      margin-bottom: 14px;
-      background: var(--soft);
-      border: 1px solid #cfe0d5;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      color: var(--primary-hover);
-    }
-
-    .products-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
       gap: 12px;
+    }
+
+    .brand-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #eef6f1;
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .controls {
+      margin-top: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px;
+      box-shadow: var(--shadow);
+      display: grid;
+      gap: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: var(--soft);
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--brand);
+      background: #ffffff;
+    }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .cat-btn {
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .cat-btn.active {
+      background: var(--brand);
+      color: #ffffff;
+      border-color: var(--brand);
+    }
+
+    .grid {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+      }
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
       display: flex;
       flex-direction: column;
-      gap: 7px;
-    }
-
-    .card img {
-      width: 100%;
-      height: 135px;
-      object-fit: cover;
-      border-radius: 8px;
-      background: #edf1ee;
-    }
-
-    .card-name { font-weight: 700; font-size: 0.98rem; }
-    .card-meta { font-size: 0.8rem; color: var(--muted); }
-    .card-bottom {
-      margin-top: auto;
-      display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding-top: 6px;
+      transition: transform 0.15s ease, border-color 0.15s ease;
     }
 
-    .price { font-weight: 700; color: var(--primary); }
+    .card:hover {
+      transform: translateY(-2px);
+      border-color: #c8d7ce;
+    }
 
-    .pager {
+    .thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: var(--soft);
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-body {
+      padding: 11px;
       display: flex;
-      justify-content: center;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .cat-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .card h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .packs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: auto;
+    }
+
+    .pack-btn {
+      flex: 1 1 auto;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 5px 6px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pack-btn.active {
+      background: #eef6f1;
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .card-footer {
+      display: flex;
       align-items: center;
-      gap: 10px;
-      margin-top: 18px;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 9px 11px;
+      background: #fcfdfb;
+      border-top: 1px solid var(--border);
+    }
+
+    .price {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--brand-dark);
+    }
+
+    .add-btn {
+      background: var(--brand);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 11px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .note {
+      margin: 22px 0 28px;
+      padding: 12px 14px;
+      background: var(--soft);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    .scroll-top-btn {
+      position: fixed;
+      left: 16px;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px solid var(--brand);
+      background: #ffffff;
+      color: var(--brand);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(27, 34, 30, 0.12);
+      cursor: pointer;
+      z-index: 45;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease, background 0.15s ease, color 0.15s ease;
+    }
+
+    .scroll-top-btn.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .scroll-top-btn:hover {
+      background: var(--brand);
+      color: #ffffff;
+    }
+
+    .scroll-top-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 0;
+      inset-inline: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px calc(10px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -6px 20px rgba(27, 34, 30, 0.08);
+      z-index: 40;
+    }
+
+    .cart-bar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cart-summary strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--ink);
+    }
+
+    .cart-summary span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .open-cart-btn {
+      background: var(--whatsapp);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 16px;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+      flex-shrink: 0;
     }
 
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(15, 20, 17, 0.55);
       display: none;
-      justify-content: flex-start;
-      z-index: 40;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 60;
+      padding: 12px;
     }
 
     .modal-backdrop.open { display: flex; }
 
-    .cart-panel {
-      width: min(500px, 100vw);
-      height: 100%;
-      background: var(--surface);
+    .modal {
+      width: 100%;
+      max-width: 580px;
+      background: #ffffff;
+      border-radius: 18px;
       padding: 18px;
+      max-height: 90vh;
       overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+      border: 1px solid var(--border);
     }
 
-    .cart-head {
+    .modal-head {
       display: flex;
-      justify-content: space-between;
       align-items: center;
+      justify-content: space-between;
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
+      margin-bottom: 12px;
     }
 
-    .cart-row {
+    .modal-head h2 { margin: 0; font-size: 1.12rem; }
+
+    .cart-meta-summary {
+      background: var(--soft);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px 10px;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .qty-box { display: flex; align-items: center; gap: 6px; }
-    .qty-box button { padding: 3px 9px; }
-
-    .section-box {
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 11px;
-      background: #fafbfa;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .sla-note {
-      background: #fff8eb;
-      border: 1px solid #edd3a1;
-      color: #8a520c;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 0.88rem;
-      font-weight: 600;
-    }
-
-    .receipt {
-      background: var(--soft);
-      border: 1px solid #b8d6c2;
-      border-radius: 8px;
-      padding: 11px;
       font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      border: none;
+      background: var(--soft);
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.05rem;
+      cursor: pointer;
+    }
+
+    .cart-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .qty-controls { display: flex; align-items: center; gap: 6px; }
+
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--soft);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .field { margin-top: 12px; }
+
+    .field label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .req {
+      color: var(--danger);
+      margin-right: 2px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      background: #ffffff;
+    }
+
+    .field input.invalid,
+    .field select.invalid,
+    .field textarea.invalid {
+      border-color: var(--danger);
+      background: #fef2f2;
+    }
+
+    .field textarea { resize: vertical; min-height: 68px; }
+
+    .form-error {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--danger);
+      font-size: 0.84rem;
+      font-weight: 700;
+      display: none;
+    }
+
+    .form-error.show { display: block; }
+
+    .gps-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .gps-row input {
+      flex: 1;
+      direction: ltr;
+    }
+
+    .gps-btn {
+      border: 1.5px solid var(--brand);
+      background: #eef6f1;
+      color: var(--brand-dark);
+      border-radius: 10px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .gps-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .payment-options,
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-actions {
+      margin-top: 14px;
+    }
+
+    .pay-btn,
+    .send-wa-btn,
+    .back-home-btn {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .pay-btn,
+    .back-home-btn {
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--ink);
+    }
+
+    .pay-btn.active {
+      background: #eef6f1;
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .back-home-btn:hover {
+      background: #eef6f1;
+      border-color: var(--brand);
+      color: var(--brand-dark);
+    }
+
+    .send-wa-btn {
+      border: 1.5px solid var(--whatsapp);
+      background: var(--whatsapp);
+      color: #ffffff;
+    }
+
+    .send-wa-btn:hover {
+      background: #14854a;
+      border-color: #14854a;
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <h1 class="topbar-title">طلبك عندك</h1>
-    <div class="topbar-controls">
-      <input id="searchInput" type="search" placeholder="بحث عن منتج..." />
-      <select id="categorySelect"><option value="">كل الأقسام</option></select>
-      <select id="originSelect">
-        <option value="">بلدي ومستورد</option>
-        <option value="بلدي">بلدي</option>
-        <option value="مستورد">مستورد</option>
-      </select>
-      <button id="openCartBtn" class="primary">سلة (طلبي) (<span id="cartBadge">0</span>)</button>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <div class="brand-badge">🌿</div>
+        <div>
+          <h1>طلبك عندك</h1>
+          <p>بهارات طازجة · أعشاب طبيعية · زيوت معصورة · توصيل داخل السلط</p>
+        </div>
+      </div>
+
+      <section class="controls">
+        <input id="searchInput" class="search-input" type="search" placeholder="ابحث عن صنف (مثال: كمون، زعتر، زيت زيتون، يانسون)..." />
+        <div id="categories" class="categories"></div>
+      </section>
     </div>
   </header>
 
-  <main class="wrap">
-    <div class="info-strip">
-      <span id="statusText">جاري تحميل products.json...</span>
-      <span id="timerHeader"></span>
-    </div>
+  <main class="container">
+    <section id="catalogGrid" class="grid"></section>
 
-    <div id="productsGrid" class="products-grid"></div>
-
-    <div class="pager">
-      <button id="prevBtn">السابق</button>
-      <span id="pageLabel">1 / 1</span>
-      <button id="nextBtn">التالي</button>
-    </div>
+    <p class="note">
+      الأسعار إرشادية بالدينار الأردني (د.أ)، ويتم تأكيد التوفر والتوصيل النهائي عبر واتساب.
+    </p>
   </main>
 
-  <div id="cartBackdrop" class="modal-backdrop" aria-hidden="true">
-    <aside class="cart-panel" role="dialog" aria-label="سلة طلبي">
-      <div class="cart-head">
-        <strong>سلة (طلبي)</strong>
-        <button id="closeCartBtn">إغلاق</button>
+  <button id="scrollTopBtn" class="scroll-top-btn" type="button" aria-label="العودة إلى أعلى الصفحة" title="العودة للأعلى">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19V5" />
+      <path d="m5 12 7-7 7 7" />
+    </svg>
+  </button>
+
+  <div class="cart-bar">
+    <div class="cart-bar-inner">
+      <div class="cart-summary">
+        <strong id="barTotal">عدد الأصناف: 0 · السعر الكلي: 0.00 د.أ</strong>
+        <span>اضغط لعرض القائمة وإرسال الطلب عبر واتساب</span>
+      </div>
+      <button id="openCartBtn" class="open-cart-btn" type="button">عرض طلبي</button>
+    </div>
+  </div>
+
+  <div id="cartModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h2>طلبي — طلبك عندك</h2>
+        <button id="closeCartBtn" class="close-btn" type="button" aria-label="إغلاق">✕</button>
       </div>
 
-      <div id="cartList"></div>
-
-      <div class="section-box">
-        <div>المجموع: <strong id="subtotalVal">0.00 د.أ</strong></div>
-        <div>رسوم التوصيل: <strong id="deliveryVal">0.00 د.أ</strong></div>
-        <div>الإجمالي: <strong id="totalVal">0.00 د.أ</strong></div>
+      <div id="cartSummaryBox" class="cart-meta-summary">
+        <span id="modalCount">عدد الأصناف: 0</span>
+        <span id="modalGrandTotal">السعر الكلي: 0.00 د.أ</span>
       </div>
 
-      <form id="orderForm" class="section-box">
-        <strong>العنوان وموعد الاستلام</strong>
-        <input id="nameInput" type="text" required placeholder="اسم العميل" />
-        <input id="phoneInput" type="tel" required placeholder="رقم الهاتف" />
-        <select id="zoneSelect" required>
-          <option value="salt">السلط — توصيل خلال 12 ساعة</option>
-          <option value="outside">خارج السلط — توصيل خلال 48 ساعة</option>
+      <div id="cartItems"></div>
+
+      <div class="field">
+        <label for="customerName">الاسم <span class="req">*</span></label>
+        <input id="customerName" type="text" required placeholder="مثال: أحمد" />
+      </div>
+
+      <div class="field">
+        <label for="deliveryZone">منطقة التوصيل وتكلفتها <span class="req">*</span></label>
+        <select id="deliveryZone" required>
+          <option value="1.50" data-label="السلط — داخل المدينة">السلط — داخل المدينة (1.50 د.أ)</option>
+          <option value="2.50" data-label="السلط — الأطراف">السلط — الأطراف (2.50 د.أ)</option>
         </select>
-        <textarea id="addressInput" rows="2" required placeholder="العنوان التفصيلي للتوصيل"></textarea>
-        <label style="font-size:0.85rem;">
-          موعد الاستلام المحدد (يبدأ العد بعد الطلب)
-          <input id="pickupInput" type="datetime-local" />
-        </label>
-        <div id="slaNote" class="sla-note"></div>
-        <div style="display:flex; gap:8px;">
-          <button type="submit" class="primary" style="flex:1;">تأكيد الطلب وبدء العد</button>
-          <button type="button" id="clearCartBtn" class="danger">تفريغ</button>
-        </div>
-      </form>
+      </div>
 
-      <div id="receiptBox"></div>
-    </aside>
+      <div class="field">
+        <label for="gpsAddress">عنوان GPS صحيح (اختياري)</label>
+        <div class="gps-row">
+          <input id="gpsAddress" type="url" placeholder="https://maps.google.com/?q=..." />
+          <button id="detectGpsBtn" class="gps-btn" type="button">موقعي GPS</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="deliveryAddress">العنوان التفصيلي <span class="req">*</span></label>
+        <input id="deliveryAddress" type="text" required placeholder="الحي، الشارع، رقم البناية أو أقرب معلم" />
+      </div>
+
+      <div class="field">
+        <label for="recipientPhone">رقم المستلم الفعّال <span class="req">*</span></label>
+        <input id="recipientPhone" type="tel" inputmode="tel" dir="ltr" required placeholder="مثال: 07XXXXXXXX" />
+      </div>
+
+      <div class="field">
+        <label for="deliveryTime">موعد التسليم المفضل <span class="req">*</span></label>
+        <select id="deliveryTime" required>
+          <option value="">اختر موعد التسليم</option>
+          <option value="اليوم مساءً (4:00 - 8:00)">اليوم مساءً (4:00 - 8:00)</option>
+          <option value="غداً صباحاً (9:00 - 1:00)">غداً صباحاً (9:00 - 1:00)</option>
+          <option value="غداً مساءً (4:00 - 8:00)">غداً مساءً (4:00 - 8:00)</option>
+          <option value="حسب الاتفاق على واتساب">حسب الاتفاق على واتساب</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>طريقة الدفع <span class="req">*</span></label>
+        <div class="payment-options">
+          <button type="button" class="pay-btn active" data-payment="الدفع نقداً عند الاستلام">الدفع نقداً</button>
+          <button type="button" class="pay-btn" data-payment="CliQ">CliQ</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="orderNotes">ملاحظات إضافية (اختياري)</label>
+        <textarea id="orderNotes" placeholder="مثال: الكمون مطحون ناعم، أو أي ملاحظة للتوصيل..."></textarea>
+      </div>
+
+      <div id="formError" class="form-error" role="alert"></div>
+
+      <div class="modal-actions">
+        <button id="sendWaBtn" class="send-wa-btn" type="button">إرسال عبر واتساب</button>
+        <button id="backToMainBtn" class="back-home-btn" type="button">القائمة الرئيسية</button>
+      </div>
+    </div>
   </div>
 
   <script>
-    const DATA_URL = "./products.json";
-    const KEYS = {
-      cart: "talabak_andak_cart_v1",
-      form: "talabak_andak_form_v1",
-      order: "talabak_andak_order_v1"
-    };
+    (function () {
+      const WHATSAPP_NUMBER = "962786645862";
+      const PRODUCTS_URL = "./products.json";
 
-    const PAGE_SIZE = 24;
-    let products = [];
-    let filtered = [];
-    let page = 1;
-    let timerId = null;
-
-    const cart = readStorage(KEYS.cart, []);
-    const formState = readStorage(KEYS.form, {
-      name: "", phone: "", zone: "salt", address: "", pickup: ""
-    });
-    let activeOrder = readStorage(KEYS.order, null);
-
-    function readStorage(key, fallback) {
-      try {
-        const v = localStorage.getItem(key);
-        return v ? JSON.parse(v) : fallback;
-      } catch {
-        return fallback;
+      function svgPlaceholder(label, bg) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="450" viewBox="0 0 600 450">
+          <rect width="600" height="450" fill="${bg || "#f3f6f4"}"/>
+          <circle cx="300" cy="195" r="76" fill="#ffffff" stroke="#dce5df" stroke-width="4"/>
+          <text x="300" y="220" font-size="68" text-anchor="middle">${label}</text>
+          <text x="300" y="330" font-family="Cairo, sans-serif" font-size="28" font-weight="700" fill="#1f5c3e" text-anchor="middle">طلبك عندك</text>
+        </svg>`;
+        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
       }
-    }
 
-    function writeStorage(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
-    }
-
-    function normalizeItem(raw, idx) {
-      const sku = raw.SKU || raw.sku || raw.id || `P-${idx + 1}`;
-      const name = raw["اسم المنتج"] || raw.name || raw.title || `منتج ${idx + 1}`;
-      const category = raw["الفئة الرئيسية"] || raw.category || "عام";
-      const origin = raw["المنشأ"] || raw.origin || "بلدي";
-      const unit = raw["وحدة البيع"] || raw.unit || "وحدة";
-      const weight = Number(raw["الوزن (كغم)"] ?? raw.weight ?? 0) || 0;
-      const price = Number(raw["سعر البيع (د.أ)"] ?? raw.price ?? 0) || 0;
-      const img = String(raw["رابط الصورة"] || raw.image || "").trim();
-      const safeImg = /^https?:\/\//i.test(img) && !img.includes("example.com")
-        ? img
-        : `https://placehold.co/320x200/eef5f0/145230?text=${encodeURIComponent(sku)}`;
-      return { sku, name, category, origin, unit, weight, price, image: safeImg };
-    }
-
-    async function loadProducts() {
-      try {
-        const res = await fetch(DATA_URL, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const list = Array.isArray(json) ? json : (json.products || []);
-        products = list.map(normalizeItem);
-        buildCategories();
-        applyFilters();
-        document.getElementById("statusText").textContent = `عدد المنتجات: ${products.length}`;
-      } catch (e) {
-        document.getElementById("statusText").textContent = `تعذر تحميل products.json (${e.message})`;
-      }
-    }
-
-    function buildCategories() {
-      const sel = document.getElementById("categorySelect");
-      const cats = [...new Set(products.map(p => p.category))].filter(Boolean);
-      sel.innerHTML = `<option value="">كل الأقسام</option>` + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
-    }
-
-    function applyFilters() {
-      const q = document.getElementById("searchInput").value.trim().toLowerCase();
-      const cat = document.getElementById("categorySelect").value;
-      const orig = document.getElementById("originSelect").value;
-      filtered = products.filter(p =>
-        (!q || p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)) &&
-        (!cat || p.category === cat) &&
-        (!orig || p.origin === orig)
-      );
-      page = 1;
-      renderProducts();
-    }
-
-    function renderProducts() {
-      const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-      page = Math.min(page, totalPages);
-      const slice = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
-
-      document.getElementById("productsGrid").innerHTML = slice.length
-        ? slice.map(p => `
-            <article class="card">
-              <img src="${esc(p.image)}" alt="${esc(p.name)}" loading="lazy" />
-              <div class="card-name">${esc(p.name)}</div>
-              <div class="card-meta">${esc(p.category)} • ${esc(p.origin)} • ${p.weight} كغم (${esc(p.unit)})</div>
-              <div class="card-bottom">
-                <span class="price">${p.price.toFixed(2)} د.أ</span>
-                <button class="primary" onclick="addItem('${escAttr(p.sku)}')">أضف للطلب</button>
-              </div>
-            </article>
-          `).join("")
-        : `<p>لا توجد منتجات مطابقة.</p>`;
-
-      document.getElementById("pageLabel").textContent = `${page} / ${totalPages}`;
-      document.getElementById("prevBtn").disabled = page <= 1;
-      document.getElementById("nextBtn").disabled = page >= totalPages;
-    }
-
-    function addItem(sku) {
-      const p = products.find(x => x.sku === sku);
-      if (!p) return;
-      const found = cart.find(x => x.sku === sku);
-      if (found) found.qty += 1;
-      else cart.push({ sku: p.sku, name: p.name, price: p.price, qty: 1 });
-      writeStorage(KEYS.cart, cart);
-      renderCart();
-    }
-
-    function changeQty(sku, delta) {
-      const idx = cart.findIndex(x => x.sku === sku);
-      if (idx === -1) return;
-      cart[idx].qty += delta;
-      if (cart[idx].qty <= 0) cart.splice(idx, 1);
-      writeStorage(KEYS.cart, cart);
-      renderCart();
-    }
-
-    function zoneHours(zone) { return zone === "salt" ? 12 : 48; }
-    function zoneFee(zone, sub) { return sub === 0 ? 0 : (zone === "salt" ? 1.5 : 4.5); }
-
-    function renderCart() {
-      const count = cart.reduce((s, x) => s + x.qty, 0);
-      const sub = cart.reduce((s, x) => s + x.price * x.qty, 0);
-      const zone = formState.zone || "salt";
-      const fee = zoneFee(zone, sub);
-
-      document.getElementById("cartBadge").textContent = count;
-      document.getElementById("subtotalVal").textContent = `${sub.toFixed(2)} د.أ`;
-      document.getElementById("deliveryVal").textContent = `${fee.toFixed(2)} د.أ`;
-      document.getElementById("totalVal").textContent = `${(sub + fee).toFixed(2)} د.أ`;
-
-      document.getElementById("cartList").innerHTML = cart.length
-        ? cart.map(item => `
-            <div class="cart-row">
-              <div>
-                <div><strong>${esc(item.name)}</strong></div>
-                <div class="card-meta">${item.price.toFixed(2)} × ${item.qty}</div>
-              </div>
-              <div class="qty-box">
-                <button type="button" onclick="changeQty('${escAttr(item.sku)}', -1)">-</button>
-                <span>${item.qty}</span>
-                <button type="button" onclick="changeQty('${escAttr(item.sku)}', 1)">+</button>
-              </div>
-            </div>
-          `).join("")
-        : `<div class="section-box">السلة فارغة.</div>`;
-
-      updateSlaNote();
-    }
-
-    function updateSlaNote() {
-      const zone = document.getElementById("zoneSelect").value || "salt";
-      const hours = zoneHours(zone);
-      const pickup = document.getElementById("pickupInput").value;
-      const start = pickup && !isNaN(new Date(pickup).getTime()) ? new Date(pickup) : new Date();
-      const eta = new Date(start.getTime() + hours * 3600000);
-      const place = zone === "salt" ? "السلط (12 ساعة)" : "خارج السلط (48 ساعة)";
-      document.getElementById("slaNote").textContent = `مدة التوصيل: ${place} — الموعد المتوقع: ${eta.toLocaleString("ar-JO")}`;
-    }
-
-    function bindForm() {
-      const map = [
-        ["nameInput", "name"],
-        ["phoneInput", "phone"],
-        ["zoneSelect", "zone"],
-        ["addressInput", "address"],
-        ["pickupInput", "pickup"]
+      const FALLBACK_CATALOG = [
+        { id: "cumin", name: "كمون حب / مطحون", category: "بهارات", image: svgPlaceholder("🌾", "#f7f5ee"), desc: "نكهة عطرية قوية ومناسب للطبخ والخلطات.", packs: [{ label: "100 غ", price: 0.85 }, { label: "250 غ", price: 1.95 }, { label: "500 غ", price: 3.60 }] },
+        { id: "zaatar", name: "زعتر بلدي بالسمسم", category: "خلطات وأعشاب", image: svgPlaceholder("🌿", "#eff6f1"), desc: "خلطة يومية للفطور مع زيت الزيتون.", packs: [{ label: "250 غ", price: 1.50 }, { label: "500 غ", price: 2.85 }, { label: "1 كغ", price: 5.40 }] },
+        { id: "turmeric", name: "كركم أصلي مطحون", category: "بهارات", image: svgPlaceholder("✨", "#fcf7eb"), desc: "لون طبيعي وجودة عالية للأرز والمرق.", packs: [{ label: "100 غ", price: 0.75 }, { label: "250 غ", price: 1.70 }, { label: "500 غ", price: 3.20 }] },
+        { id: "anise", name: "يانسون حب نقي", category: "خلطات وأعشاب", image: svgPlaceholder("🍵", "#f2f6f3"), desc: "مناسب للمشروبات الساخنة والراحة اليومية.", packs: [{ label: "100 غ", price: 0.90 }, { label: "250 غ", price: 2.10 }] },
+        { id: "olive-oil", name: "زيت زيتون بكر", category: "زيوت طبيعية", image: svgPlaceholder("🫒", "#f3f6ee"), desc: "عصرة أولى مناسبة للمائدة والزعتر.", packs: [{ label: "500 مل", price: 4.50 }, { label: "1 لتر", price: 8.50 }, { label: "2 لتر", price: 16.00 }] },
+        { id: "castor-oil", name: "زيت خروع نقي", category: "زيوت طبيعية", image: svgPlaceholder("💧", "#eef4f7"), desc: "عبوة محكمة للعناية الخارجية.", packs: [{ label: "100 مل", price: 1.80 }, { label: "250 مل", price: 3.90 }] },
+        { id: "lentils", name: "عدس أحمر مجروش", category: "بقوليات وحبوب", image: svgPlaceholder("🥣", "#fbf2ee"), desc: "سريع الطهي ومناسب للشوربات.", packs: [{ label: "500 غ", price: 0.95 }, { label: "1 كغ", price: 1.80 }] },
+        { id: "chickpeas", name: "حمص حب بلدي", category: "بقوليات وحبوب", image: svgPlaceholder("🫘", "#f8f4ea"), desc: "مناسب للحمص والفتة والطبخ.", packs: [{ label: "500 غ", price: 1.15 }, { label: "1 كغ", price: 2.20 }] }
       ];
-      map.forEach(([id, prop]) => {
-        const el = document.getElementById(id);
-        el.value = formState[prop] || "";
-        el.addEventListener("input", () => {
-          formState[prop] = el.value;
-          writeStorage(KEYS.form, formState);
-          renderCart();
+
+      let CATALOG = FALLBACK_CATALOG.slice();
+
+      const state = {
+        category: "الكل",
+        search: "",
+        selectedPack: {},
+        cart: [],
+        paymentMethod: "الدفع نقداً عند الاستلام"
+      };
+
+      function initSelectedPacks() {
+        CATALOG.forEach((item, index) => {
+          if (!item.id) item.id = "item-" + index;
+          if (typeof state.selectedPack[item.id] !== "number") {
+            state.selectedPack[item.id] = 0;
+          }
+        });
+      }
+
+      function normalizeCatalogData(data) {
+        if (!Array.isArray(data) || !data.length) return null;
+        const fallbackImg = svgPlaceholder("🌿", "#f3f6f4");
+        return data
+          .filter((item) => item && item.name && Array.isArray(item.packs) && item.packs.length)
+          .map((item, idx) => ({
+            id: String(item.id || ("prod-" + idx)),
+            name: String(item.name),
+            category: String(item.category || "عام"),
+            image: item.image ? String(item.image) : fallbackImg,
+            desc: String(item.desc || ""),
+            packs: item.packs
+              .filter((p) => p && p.label && !Number.isNaN(Number(p.price)))
+              .map((p) => ({ label: String(p.label), price: Number(p.price) }))
+          }))
+          .filter((item) => item.packs.length > 0);
+      }
+
+      const categoriesEl = document.getElementById("categories");
+      const gridEl = document.getElementById("catalogGrid");
+      const searchInput = document.getElementById("searchInput");
+      const barTotalEl = document.getElementById("barTotal");
+      const modalCountEl = document.getElementById("modalCount");
+      const modalGrandTotalEl = document.getElementById("modalGrandTotal");
+      const cartModal = document.getElementById("cartModal");
+      const cartItemsEl = document.getElementById("cartItems");
+      const nameInput = document.getElementById("customerName");
+      const deliveryZoneEl = document.getElementById("deliveryZone");
+      const gpsInput = document.getElementById("gpsAddress");
+      const detectGpsBtn = document.getElementById("detectGpsBtn");
+      const deliveryAddressEl = document.getElementById("deliveryAddress");
+      const phoneInput = document.getElementById("recipientPhone");
+      const deliveryTimeEl = document.getElementById("deliveryTime");
+      const orderNotesEl = document.getElementById("orderNotes");
+      const formErrorEl = document.getElementById("formError");
+      const scrollTopBtn = document.getElementById("scrollTopBtn");
+      const backToMainBtn = document.getElementById("backToMainBtn");
+      const payBtns = Array.from(document.querySelectorAll(".pay-btn"));
+
+      function updateScrollTopVisibility() {
+        if (!scrollTopBtn || !gridEl) return;
+        const cards = gridEl.querySelectorAll(".card");
+        if (cards.length < 16) {
+          scrollTopBtn.classList.remove("show");
+          return;
+        }
+        const targetIndex = Math.min(cards.length - 1, 15); // بعد 16 منتجاً
+        const targetCard = cards[targetIndex];
+        const triggerY = targetCard.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.2;
+        if (window.scrollY >= triggerY) {
+          scrollTopBtn.classList.add("show");
+        } else {
+          scrollTopBtn.classList.remove("show");
+        }
+      }
+
+      scrollTopBtn?.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      window.addEventListener("scroll", updateScrollTopVisibility, { passive: true });
+      window.addEventListener("resize", updateScrollTopVisibility);
+
+      function showFormError(msg, el) {
+        if (!formErrorEl) return;
+        formErrorEl.textContent = msg;
+        formErrorEl.classList.add("show");
+        if (el) {
+          el.classList.add("invalid");
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+          el.focus?.();
+        }
+      }
+
+      function clearFormErrors() {
+        if (formErrorEl) {
+          formErrorEl.textContent = "";
+          formErrorEl.classList.remove("show");
+        }
+        [nameInput, deliveryZoneEl, gpsInput, deliveryAddressEl, phoneInput, deliveryTimeEl].forEach((el) => {
+          el?.classList.remove("invalid");
+        });
+      }
+
+      function getDeliveryFee() {
+        return Number(deliveryZoneEl && deliveryZoneEl.value ? deliveryZoneEl.value : 0);
+      }
+
+      function getTotals() {
+        const count = state.cart.reduce((s, c) => s + c.qty, 0);
+        const subtotal = state.cart.reduce((s, c) => s + c.price * c.qty, 0);
+        const delivery = state.cart.length ? getDeliveryFee() : 0;
+        return { count, subtotal, delivery, total: subtotal + delivery };
+      }
+
+      function isValidGpsUrl(val) {
+        if (!val) return true;
+        try {
+          const u = new URL(val);
+          const isHttp = u.protocol === "https:" || u.protocol === "http:";
+          const host = u.hostname.toLowerCase();
+          return isHttp && (
+            host.includes("google.") ||
+            host.includes("goo.gl") ||
+            host.includes("maps.apple.com") ||
+            host.includes("waze.com")
+          );
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function normalizeJordanPhone(raw) {
+        const digits = (raw || "").replace(/\D/g, "");
+        if (/^07[789]\d{7}$/.test(digits)) return digits;
+        if (/^9627[789]\d{7}$/.test(digits)) return "0" + digits.slice(3);
+        return null;
+      }
+
+      function renderCartBar() {
+        const { count, total } = getTotals();
+        if (barTotalEl) {
+          barTotalEl.textContent = "عدد الأصناف: " + count + " · السعر الكلي: " + total.toFixed(2) + " د.أ";
+        }
+        if (modalCountEl) modalCountEl.textContent = "عدد الأصناف: " + count;
+        if (modalGrandTotalEl) modalGrandTotalEl.textContent = "السعر الكلي: " + total.toFixed(2) + " د.أ";
+      }
+
+      function renderCategories() {
+        if (!categoriesEl) return;
+        const cats = ["الكل"].concat(Array.from(new Set(CATALOG.map((i) => i.category))));
+        if (!cats.includes(state.category)) state.category = "الكل";
+        categoriesEl.innerHTML = cats
+          .map((c) => '<button type="button" class="cat-btn ' + (state.category === c ? "active" : "") + '" data-cat="' + c + '">' + c + "</button>")
+          .join("");
+        categoriesEl.querySelectorAll(".cat-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.category = b.dataset.cat;
+            renderCategories();
+            renderCatalog();
+          });
+        });
+      }
+
+      function renderCatalog() {
+        if (!gridEl) return;
+        const q = (state.search || "").trim().toLowerCase();
+        const items = CATALOG.filter(
+          (i) =>
+            (state.category === "الكل" || i.category === state.category) &&
+            (!q || (i.name + i.desc + i.category).toLowerCase().includes(q))
+        );
+        if (!items.length) {
+          gridEl.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#5c6760;">لا توجد أصناف مطابقة للبحث.</p>';
+          updateScrollTopVisibility();
+          return;
+        }
+        const fallbackImg = svgPlaceholder("🌿", "#f3f6f4");
+        gridEl.innerHTML = items
+          .map((item) => {
+            const idx = state.selectedPack[item.id] || 0;
+            const pack = item.packs[idx] || item.packs[0];
+            const packsHtml = item.packs
+              .map((p, i) => '<button type="button" class="pack-btn ' + (i === idx ? "active" : "") + '" data-id="' + item.id + '" data-idx="' + i + '">' + p.label + "</button>")
+              .join("");
+            return (
+              '<article class="card">' +
+              '<div class="thumb-wrap"><img src="' + (item.image || fallbackImg) + '" alt="' + item.name + '" loading="lazy" onerror="this.onerror=null;this.src=\'' + fallbackImg + '\';" /></div>' +
+              '<div class="card-body">' +
+              '<div class="cat-tag">' + item.category + "</div>" +
+              "<h3>" + item.name + "</h3>" +
+              '<p class="card-desc">' + item.desc + "</p>" +
+              '<div class="packs">' + packsHtml + "</div>" +
+              "</div>" +
+              '<div class="card-footer"><div class="price">' + pack.price.toFixed(2) + ' د.أ</div><button type="button" class="add-btn" data-add="' + item.id + '">+ أضف</button></div>' +
+              "</article>"
+            );
+          })
+          .join("");
+
+        gridEl.querySelectorAll(".pack-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            state.selectedPack[b.dataset.id] = Number(b.dataset.idx);
+            renderCatalog();
+          });
+        });
+
+        gridEl.querySelectorAll(".add-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const item = CATALOG.find((x) => x.id === b.dataset.add);
+            if (!item) return;
+            const pack = item.packs[state.selectedPack[item.id] || 0] || item.packs[0];
+            const key = item.id + "__" + pack.label;
+            const found = state.cart.find((c) => c.key === key);
+            if (found) found.qty += 1;
+            else state.cart.push({ key, name: item.name, packLabel: pack.label, price: pack.price, qty: 1 });
+            renderCartBar();
+          });
+        });
+
+        updateScrollTopVisibility();
+      }
+
+      function renderCartModal() {
+        renderCartBar();
+        if (!cartItemsEl) return;
+        if (!state.cart.length) {
+          cartItemsEl.innerHTML = '<p style="color:#5c6760;text-align:center;">السلة فارغة حالياً. أضف أصنافاً من الكتالوج.</p>';
+          return;
+        }
+        const { subtotal, delivery, total } = getTotals();
+        const rows = state.cart
+          .map(
+            (c) =>
+              '<div class="cart-item"><div><strong>' +
+              c.name +
+              '</strong><div style="font-size:0.84rem;color:#5c6760;">' +
+              c.packLabel +
+              " · " +
+              (c.price * c.qty).toFixed(2) +
+              ' د.أ</div></div><div class="qty-controls"><button type="button" class="qty-btn" data-key="' +
+              c.key +
+              '" data-d="-1">-</button><span>' +
+              c.qty +
+              '</span><button type="button" class="qty-btn" data-key="' +
+              c.key +
+              '" data-d="1">+</button></div></div>'
+          )
+          .join("");
+        cartItemsEl.innerHTML =
+          rows +
+          '<div style="margin-top:12px;font-size:0.92rem;display:flex;justify-content:space-between;"><span>مجموع الأصناف</span><span>' +
+          subtotal.toFixed(2) +
+          ' د.أ</span></div>' +
+          '<div style="margin-top:6px;font-size:0.92rem;display:flex;justify-content:space-between;color:#5c6760;"><span>تكلفة التسليم</span><span>' +
+          delivery.toFixed(2) +
+          ' د.أ</span></div>' +
+          '<div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--border);font-weight:800;display:flex;justify-content:space-between;"><span>السعر الكلي مع التوصيل</span><span>' +
+          total.toFixed(2) +
+          " د.أ</span></div>";
+
+        cartItemsEl.querySelectorAll(".qty-btn").forEach((b) => {
+          b.addEventListener("click", () => {
+            const idx = state.cart.findIndex((x) => x.key === b.dataset.key);
+            if (idx === -1) return;
+            state.cart[idx].qty += Number(b.dataset.d);
+            if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
+            renderCartModal();
+          });
+        });
+      }
+
+      detectGpsBtn?.addEventListener("click", () => {
+        clearFormErrors();
+        if (!navigator.geolocation) {
+          showFormError("المتصفح لا يدعم تحديد الموقع، يمكنك لصق رابط الخريطة يدوياً.", gpsInput);
+          return;
+        }
+        detectGpsBtn.disabled = true;
+        detectGpsBtn.textContent = "جاري التحديد...";
+
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const { latitude, longitude } = pos.coords;
+            gpsInput.value = `https://maps.google.com/?q=${latitude.toFixed(6)},${longitude.toFixed(6)}`;
+            detectGpsBtn.disabled = false;
+            detectGpsBtn.textContent = "موقعي GPS";
+          },
+          () => {
+            showFormError("تعذر تحديد الموقع تلقائياً (قد يكون متوقفاً على الكمبيوتر أو مرفوضاً). الصق رابط الخريطة يدوياً.", gpsInput);
+            detectGpsBtn.disabled = false;
+            detectGpsBtn.textContent = "موقعي GPS";
+          },
+          { enableHighAccuracy: true, timeout: 10000 }
+        );
+      });
+
+      payBtns.forEach((b) => {
+        b.addEventListener("click", () => {
+          payBtns.forEach((x) => x.classList.remove("active"));
+          b.classList.add("active");
+          state.paymentMethod = b.dataset.payment || "الدفع نقداً عند الاستلام";
+          clearFormErrors();
         });
       });
-    }
 
-    function fmtLeft(ms) {
-      if (ms <= 0) return "انتهت مدة التوصيل";
-      const sec = Math.floor(ms / 1000);
-      const h = String(Math.floor(sec / 3600)).padStart(2, "0");
-      const m = String(Math.floor((sec % 3600) / 60)).padStart(2, "0");
-      const s = String(sec % 60).padStart(2, "0");
-      return `${h}:${m}:${s}`;
-    }
+      [nameInput, deliveryZoneEl, gpsInput, deliveryAddressEl, phoneInput, deliveryTimeEl].forEach((el) => {
+        el?.addEventListener("input", () => el.classList.remove("invalid"));
+        el?.addEventListener("change", () => el.classList.remove("invalid"));
+      });
 
-    function renderOrderTimer() {
-      if (timerId) clearInterval(timerId);
-      const box = document.getElementById("receiptBox");
-      const hdr = document.getElementById("timerHeader");
-      if (!activeOrder) { box.innerHTML = ""; hdr.textContent = ""; return; }
+      if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+          state.search = e.target.value;
+          renderCatalog();
+        });
+      }
+      if (deliveryZoneEl) {
+        deliveryZoneEl.addEventListener("change", () => renderCartModal());
+      }
+      document.getElementById("openCartBtn").addEventListener("click", () => {
+        clearFormErrors();
+        renderCartModal();
+        cartModal.classList.add("open");
+      });
+      document.getElementById("closeCartBtn").addEventListener("click", () => cartModal.classList.remove("open"));
+      backToMainBtn?.addEventListener("click", () => {
+        cartModal.classList.remove("open");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      cartModal.addEventListener("click", (e) => {
+        if (e.target === cartModal) cartModal.classList.remove("open");
+      });
 
-      const tick = () => {
-        const left = fmtLeft(activeOrder.deadline - Date.now());
-        hdr.textContent = `طلب ${activeOrder.id} • متبقي: ${left}`;
-        box.innerHTML = `
-          <div class="receipt">
-            <strong>الطلب ${esc(activeOrder.id)}</strong><br/>
-            المنطقة: ${activeOrder.zone === "salt" ? "السلط (12 ساعة)" : "خارج السلط (48 ساعة)"}<br/>
-            العنوان: ${esc(activeOrder.address)}<br/>
-            بدء العد: ${new Date(activeOrder.start).toLocaleString("ar-JO")}<br/>
-            التسليم المتوقع: ${new Date(activeOrder.deadline).toLocaleString("ar-JO")}<br/>
-            <strong>المتبقي: ${left}</strong>
-          </div>
-        `;
-      };
-      tick();
-      timerId = setInterval(tick, 1000);
-    }
+      document.getElementById("sendWaBtn").addEventListener("click", () => {
+        clearFormErrors();
 
-    function esc(s) {
-      return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-    }
-    function escAttr(s) { return String(s).replace(/'/g, "\\'"); }
+        if (!state.cart.length) {
+          showFormError("أضف صنفاً واحداً على الأقل قبل الإرسال.");
+          return;
+        }
 
-    document.getElementById("openCartBtn").onclick = () => document.getElementById("cartBackdrop").classList.add("open");
-    document.getElementById("closeCartBtn").onclick = () => document.getElementById("cartBackdrop").classList.remove("open");
-    document.getElementById("cartBackdrop").onclick = e => { if (e.target.id === "cartBackdrop") e.currentTarget.classList.remove("open"); };
+        const customer = (nameInput.value || "").trim();
+        const zoneOpt = deliveryZoneEl.options[deliveryZoneEl.selectedIndex];
+        const zoneLabel = (zoneOpt && zoneOpt.dataset.label) || "";
+        const gps = (gpsInput.value || "").trim();
+        const address = (deliveryAddressEl.value || "").trim();
+        const rawPhone = (phoneInput.value || "").trim();
+        const cleanPhone = normalizeJordanPhone(rawPhone);
+        const deliveryTime = deliveryTimeEl.value;
+        const notes = (orderNotesEl.value || "").trim();
+        const { count, subtotal, delivery, total } = getTotals();
 
-    document.getElementById("searchInput").oninput = applyFilters;
-    document.getElementById("categorySelect").onchange = applyFilters;
-    document.getElementById("originSelect").onchange = applyFilters;
-    document.getElementById("prevBtn").onclick = () => { if (page > 1) { page--; renderProducts(); } };
-    document.getElementById("nextBtn").onclick = () => {
-      if (page < Math.ceil(filtered.length / PAGE_SIZE)) { page++; renderProducts(); }
-    };
+        if (!customer) {
+          showFormError("يرجى إدخال الاسم.", nameInput);
+          return;
+        }
+        if (!zoneLabel) {
+          showFormError("يرجى اختيار منطقة التوصيل.", deliveryZoneEl);
+          return;
+        }
+        if (gps && !isValidGpsUrl(gps)) {
+          showFormError("يرجى إدخال رابط خرائط صحيح (Google Maps / Waze / Apple Maps) أو تركه فارغاً.", gpsInput);
+          return;
+        }
+        if (!address) {
+          showFormError("يرجى إدخال العنوان التفصيلي.", deliveryAddressEl);
+          return;
+        }
+        if (!cleanPhone) {
+          showFormError("يرجى إدخال رقم مستلم أردني فعّال (مثال: 0791234567).", phoneInput);
+          return;
+        }
+        if (!deliveryTime) {
+          showFormError("يرجى اختيار موعد التسليم المفضل.", deliveryTimeEl);
+          return;
+        }
 
-    document.getElementById("clearCartBtn").onclick = () => {
-      cart.length = 0;
-      writeStorage(KEYS.cart, cart);
-      renderCart();
-    };
+        const lines = [
+          "مرحبا، هذا طلبي:",
+          ...state.cart.map((c) => "- " + c.name + " (" + c.packLabel + ") × " + c.qty + " = " + (c.price * c.qty).toFixed(2) + " د.أ"),
+          "------------------",
+          "عدد الأصناف: " + count,
+          "مجموع الأصناف: " + subtotal.toFixed(2) + " د.أ",
+          "تكلفة التسليم (" + zoneLabel + "): " + delivery.toFixed(2) + " د.أ",
+          "السعر الكلي: " + total.toFixed(2) + " د.أ",
+          "الاسم: " + customer
+        ];
+        if (gps) lines.push("موقع GPS: " + gps);
+        lines.push("العنوان: " + address);
+        lines.push("رقم المستلم: " + cleanPhone);
+        lines.push("موعد التسليم: " + deliveryTime);
+        lines.push("طريقة الدفع: " + state.paymentMethod);
+        if (notes) lines.push("ملاحظات: " + notes);
 
-    document.getElementById("orderForm").onsubmit = e => {
-      e.preventDefault();
-      if (!cart.length) { alert("أضف منتجات إلى السلة أولاً."); return; }
-      const zone = document.getElementById("zoneSelect").value;
-      const hours = zoneHours(zone);
-      const pickup = document.getElementById("pickupInput").value;
-      const startDate = pickup && !isNaN(new Date(pickup).getTime()) ? new Date(pickup) : new Date();
-      const start = startDate.getTime();
-      activeOrder = {
-        id: "ORD-" + String(Date.now()).slice(-6),
-        name: document.getElementById("nameInput").value.trim(),
-        phone: document.getElementById("phoneInput").value.trim(),
-        zone,
-        address: document.getElementById("addressInput").value.trim(),
-        start,
-        deadline: start + hours * 3600000,
-        items: [...cart]
-      };
-      writeStorage(KEYS.order, activeOrder);
-      renderOrderTimer();
-    };
+        window.open("https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+      });
 
-    bindForm();
-    renderCart();
-    renderOrderTimer();
-    loadProducts();
+      async function loadProductsFromJson() {
+        try {
+          const res = await fetch(PRODUCTS_URL, { cache: "no-store" });
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          const rawData = await res.json();
+          const normalized = normalizeCatalogData(rawData);
+          if (normalized) {
+            CATALOG = normalized;
+            initSelectedPacks();
+          }
+        } catch (_) {
+          // يبقي على FALLBACK_CATALOG المضمّن في الصفحة
+        }
+        renderCategories();
+        renderCatalog();
+        renderCartBar();
+      }
+
+      initSelectedPacks();
+      renderCategories();
+      renderCatalog();
+      renderCartBar();
+      loadProductsFromJson();
+    })();
   </script>
 </body>
 </html>
