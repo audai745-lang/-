@@ -49,7 +49,7 @@
   { "id": "saffron-threads", "name": "زعفران خيوط نقية", "category": "بهارات", "image": "", "desc": "للأرز والحلويات والمشروبات الخاصة.", "packs": [{ "label": "1 غ", "price": 1.50 }, { "label": "2 غ", "price": 2.80 }] },
 
   { "id": "zaatar-baladi", "name": "زعتر بلدي بالسمسم", "category": "خلطات وأعشاب", "image": "", "desc": "خلطة يومية للفطور مع زيت الزيتون.", "packs": [{ "label": "250 غ", "price": 1.50 }, { "label": "500 غ", "price": 2.85 }, { "label": "1 كغ", "price": 5.40 }] },
-  { "id": "anise-seeds", "name": "يانسون حب نقي", "category": "خلطات وأعشاب", "image": "", "desc": "مناسب للمشروبات الساخنة والراحة اليومية.", "packs": [{ "label": "100 غ", "price": 0.90 }, { "label": "250 غ", "price": 2.10 }] },
+  { "id": "anise-seeds", "name": "يانسون حب نقي", "category": "خلطات وأعشاب", "image": "https://cdn.imagetourls.com/uploads/tyImg/07tm6s3J.png", "desc": "مناسب للمشروبات الساخنة والراحة اليومية.", "packs": [{ "label": "100 غ", "price": 0.90 }, { "label": "250 غ", "price": 2.10 }] },
   { "id": "dried-mint", "name": "نعنع ناشف مطحون", "category": "خلطات وأعشاب", "image": "", "desc": "رائحة منعشة للشوربات واللبن والسلطات.", "packs": [{ "label": "100 غ", "price": 0.75 }, { "label": "250 غ", "price": 1.65 }] },
   { "id": "chamomile-flowers", "name": "بابونج أزهار كاملة", "category": "خلطات وأعشاب", "image": "", "desc": "مناسب للمشروبات المسائية والاسترخاء.", "packs": [{ "label": "100 غ", "price": 1.20 }, { "label": "250 غ", "price": 2.75 }] },
   { "id": "sage-leaves", "name": "مرامية ورق طبيعية", "category": "خلطات وأعشاب", "image": "", "desc": "أوراق عطرية للمغلي اليومي.", "packs": [{ "label": "100 غ", "price": 0.95 }, { "label": "250 غ", "price": 2.15 }] },
