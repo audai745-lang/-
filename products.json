@@ -4,7 +4,7 @@
   { "id": "turkish-coffee-beans",
  "name": "قهوة تركية وسط بدون هيل",
  "category": "قهوة",
- "image": "",
+ "image": "https://cdn.imagetourls.com/uploads/tyImg/mScHgsfj.png",
  "desc": "حبوب قهوة محمصة بعناية للطحن حسب الطلب.",
  "packs": [{ "label": "100 غ", "price": 1.00 }, { "label": "250 غ", "price": 2.50 }, { "label": "500 غ", "price": 5.00 }] },
 
